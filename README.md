@@ -110,7 +110,7 @@ This makes 36 real model calls (about 10 minutes) and uses your LLM provider quo
 
 ## Known limitations
 
-- **No published accuracy yet.** Until the evals are run, treat every diagnosis as a hypothesis. The model can be wrong, and `confidence` is not a measured probability.
+- **Accuracy is measured, not guaranteed.** The eval table is a 12-case smoke test on one model; treat every diagnosis as a strong hypothesis, not a benchmark. `confidence` is not a measured probability.
 - **The 12 eval cases were written by the project author.** They are a small smoke test, not a benchmark. The root-cause keyword check is rough.
 - **Redaction is regex-based and best effort.** It misses secrets with no recognizable pattern, and it can mask harmless text (any email address, or a 10-digit ID starting with 6 to 9 that looks like a mobile number). The model sees `[REDACTED_...]` placeholders, which can slightly change a diagnosis.
 - **Agent Autopsy only sees what you paste.** It cannot re-run your agent. The schema check only proves the corrected call matches the schema you pasted, not that the fix works.
