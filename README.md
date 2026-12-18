@@ -63,7 +63,7 @@ FastAPI app on a Vercel Python function (api/debug.py)
    1. Pydantic validates the request: size limits, required fields
    2. per-IP rate limit
    3. redact secrets / emails / phones              autopsy/redact.py
-   4. call the configured LLM (OpenAI or Anthropic)  autopsy/providers.py  (key from env var only)
+   4. 4. call the configured LLM (OpenAI, Anthropic, or any compatible endpoint)  autopsy/providers.py  (key from env var only)
    5. extract + normalize the JSON answer           autopsy/validate.py
       one retry if the answer is not usable JSON
    6. check the corrected call against your schema  autopsy/schema_check.py
@@ -116,7 +116,7 @@ This makes 36 real model calls (about 10 minutes) and uses your LLM provider quo
 
 ## Run locally
 
-Needs Python 3.12 or newer and an OpenAI or Anthropic API key.
+Needs Python 3.12 or newer and an OpenAI, Anthropic, or OpenAI-compatible API key.
 
 ```bash
 git clone https://github.com/ArokiaNisha/agent-autopsy.git
@@ -191,7 +191,7 @@ agent-autopsy/
 │   └── RESULTS.md        # filled in by scripts/run_evals.py
 ├── scripts/run_evals.py  # eval runner (real model calls)
 ├── tests/                # pytest suite
-├── screenshots/        # README screenshots
+├── screenshots/          # README screenshots
 ├── EVAL_CASES.md  examples/  docs/
 ├── .github/workflows/ci.yml
 └── requirements.txt  requirements-dev.txt  vercel.json  pytest.ini
