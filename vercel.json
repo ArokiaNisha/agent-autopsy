@@ -1,5 +1,7 @@
 {
   "functions": {
-    "api/debug.py": { "maxDuration": 60 }
+    "api/debug.py": {
+      "maxDuration": 60
+    }
   }
 }
