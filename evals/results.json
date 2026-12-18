@@ -1,0 +1,1572 @@
+{
+  "meta": {
+    "date": "2026-12-18",
+    "url": "http://localhost:3000/api/debug",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "summary": {
+    "totalCases": 12,
+    "runCount": 3,
+    "perRun": [
+      {
+        "typeCorrect": 9,
+        "keywordHit": 11,
+        "errors": 0
+      },
+      {
+        "typeCorrect": 9,
+        "keywordHit": 11,
+        "errors": 0
+      },
+      {
+        "typeCorrect": 10,
+        "keywordHit": 11,
+        "errors": 0
+      }
+    ],
+    "stableCorrect": 8,
+    "consistentCases": 10,
+    "perCase": [
+      {
+        "id": 1,
+        "title": "Stray spaces in order ID",
+        "expectedType": "tool_call",
+        "acceptableTypes": [
+          "tool_call"
+        ],
+        "gotTypes": [
+          "tool_call",
+          "tool_call",
+          "tool_call"
+        ],
+        "correctRuns": 3,
+        "keywordRuns": 3,
+        "errors": 0,
+        "consistent": true
+      },
+      {
+        "id": 2,
+        "title": "Wrong tool chosen",
+        "expectedType": "tool_call",
+        "acceptableTypes": [
+          "tool_call"
+        ],
+        "gotTypes": [
+          "tool_call",
+          "tool_call",
+          "tool_call"
+        ],
+        "correctRuns": 3,
+        "keywordRuns": 3,
+        "errors": 0,
+        "consistent": true
+      },
+      {
+        "id": 3,
+        "title": "Trailing comma and markdown fence",
+        "expectedType": "json_format",
+        "acceptableTypes": [
+          "json_format"
+        ],
+        "gotTypes": [
+          "json_format",
+          "json_format",
+          "json_format"
+        ],
+        "correctRuns": 3,
+        "keywordRuns": 3,
+        "errors": 0,
+        "consistent": true
+      },
+      {
+        "id": 4,
+        "title": "Single quotes in JSON",
+        "expectedType": "json_format",
+        "acceptableTypes": [
+          "json_format"
+        ],
+        "gotTypes": [
+          "json_format",
+          "json_format",
+          "json_format"
+        ],
+        "correctRuns": 3,
+        "keywordRuns": 3,
+        "errors": 0,
+        "consistent": true
+      },
+      {
+        "id": 5,
+        "title": "Prompt never asks for JSON",
+        "expectedType": "prompt",
+        "acceptableTypes": [
+          "prompt"
+        ],
+        "gotTypes": [
+          "model_output",
+          "model_output",
+          "model_output"
+        ],
+        "correctRuns": 0,
+        "keywordRuns": 3,
+        "errors": 0,
+        "consistent": true
+      },
+      {
+        "id": 6,
+        "title": "Refund rule missing from prompt",
+        "expectedType": "prompt",
+        "acceptableTypes": [
+          "prompt"
+        ],
+        "gotTypes": [
+          "prompt",
+          "prompt",
+          "prompt"
+        ],
+        "correctRuns": 3,
+        "keywordRuns": 3,
+        "errors": 0,
+        "consistent": true
+      },
+      {
+        "id": 7,
+        "title": "\u201cMy usual flight\u201d with no profile",
+        "expectedType": "missing_context",
+        "acceptableTypes": [
+          "missing_context"
+        ],
+        "gotTypes": [
+          "prompt",
+          "prompt",
+          "prompt"
+        ],
+        "correctRuns": 0,
+        "keywordRuns": 3,
+        "errors": 0,
+        "consistent": true
+      },
+      {
+        "id": 8,
+        "title": "Empty retrieval, model guesses",
+        "expectedType": "missing_context",
+        "acceptableTypes": [
+          "missing_context",
+          "model_output"
+        ],
+        "gotTypes": [
+          "model_output",
+          "model_output",
+          "model_output"
+        ],
+        "correctRuns": 3,
+        "keywordRuns": 3,
+        "errors": 0,
+        "consistent": true
+      },
+      {
+        "id": 9,
+        "title": "Model claims success after failure",
+        "expectedType": "model_output",
+        "acceptableTypes": [
+          "model_output"
+        ],
+        "gotTypes": [
+          "workflow",
+          "model_output",
+          "model_output"
+        ],
+        "correctRuns": 2,
+        "keywordRuns": 0,
+        "errors": 0,
+        "consistent": false
+      },
+      {
+        "id": 10,
+        "title": "Model ignores date format",
+        "expectedType": "model_output",
+        "acceptableTypes": [
+          "model_output"
+        ],
+        "gotTypes": [
+          "model_output",
+          "prompt",
+          "model_output"
+        ],
+        "correctRuns": 2,
+        "keywordRuns": 3,
+        "errors": 0,
+        "consistent": false
+      },
+      {
+        "id": 11,
+        "title": "Agent loops on the same search",
+        "expectedType": "workflow",
+        "acceptableTypes": [
+          "workflow",
+          "prompt"
+        ],
+        "gotTypes": [
+          "prompt",
+          "prompt",
+          "prompt"
+        ],
+        "correctRuns": 3,
+        "keywordRuns": 3,
+        "errors": 0,
+        "consistent": true
+      },
+      {
+        "id": 12,
+        "title": "Payment taken before stock check",
+        "expectedType": "workflow",
+        "acceptableTypes": [
+          "workflow"
+        ],
+        "gotTypes": [
+          "workflow",
+          "workflow",
+          "workflow"
+        ],
+        "correctRuns": 3,
+        "keywordRuns": 3,
+        "errors": 0,
+        "consistent": true
+      }
+    ],
+    "misses": [
+      {
+        "id": 5,
+        "title": "Prompt never asks for JSON",
+        "expectedType": "prompt",
+        "acceptableTypes": [
+          "prompt"
+        ],
+        "gotTypes": [
+          "model_output",
+          "model_output",
+          "model_output"
+        ],
+        "correctRuns": 0,
+        "keywordRuns": 3,
+        "errors": 0,
+        "consistent": true
+      },
+      {
+        "id": 7,
+        "title": "\u201cMy usual flight\u201d with no profile",
+        "expectedType": "missing_context",
+        "acceptableTypes": [
+          "missing_context"
+        ],
+        "gotTypes": [
+          "prompt",
+          "prompt",
+          "prompt"
+        ],
+        "correctRuns": 0,
+        "keywordRuns": 3,
+        "errors": 0,
+        "consistent": true
+      },
+      {
+        "id": 9,
+        "title": "Model claims success after failure",
+        "expectedType": "model_output",
+        "acceptableTypes": [
+          "model_output"
+        ],
+        "gotTypes": [
+          "workflow",
+          "model_output",
+          "model_output"
+        ],
+        "correctRuns": 2,
+        "keywordRuns": 0,
+        "errors": 0,
+        "consistent": false
+      },
+      {
+        "id": 10,
+        "title": "Model ignores date format",
+        "expectedType": "model_output",
+        "acceptableTypes": [
+          "model_output"
+        ],
+        "gotTypes": [
+          "model_output",
+          "prompt",
+          "model_output"
+        ],
+        "correctRuns": 2,
+        "keywordRuns": 3,
+        "errors": 0,
+        "consistent": false
+      }
+    ],
+    "toolCalls": {
+      "valid": 21,
+      "none": 15,
+      "invalid": 0
+    }
+  },
+  "runs": [
+    [
+      {
+        "caseId": 1,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Whitespace in order_id argument causes order lookup failure",
+            "failure_type": "tool_call",
+            "root_cause": "The agent included leading and trailing spaces in the `order_id` argument (`\" ORD-10482 \"`), which failed the backend database lookup because the database key is strictly `\"ORD-10482\"` without padding.",
+            "problematic_step": "tool_call arguments.order_id",
+            "confidence": "high",
+            "improved_prompt": "You are a support agent. Use the get_order_status tool to answer order questions. Always strip any leading or trailing whitespace from order IDs before passing them to tool arguments.",
+            "corrected_tool_call": {
+              "tool": "get_order_status",
+              "arguments": {
+                "order_id": "ORD-10482"
+              }
+            },
+            "next_steps": [
+              "Update the system prompt to explicitly instruct the model to sanitize and strip whitespace from identifiers.",
+              "Apply the corrected tool call with stripped whitespace to verify successful order retrieval.",
+              "Add a preprocessing step in code to trim whitespace from tool arguments as a defensive guardrail."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "tool_call",
+          "typeCorrect": true,
+          "keywordHit": true,
+          "matchedKeyword": "space",
+          "toolCall": "valid"
+        }
+      },
+      {
+        "caseId": 2,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Agent invoked create_invoice instead of fetching and emailing the existing invoice",
+            "failure_type": "tool_call",
+            "root_cause": "The objective explicitly stated that the invoice INV-2201 already exists. However, the system prompt lacks instructions to check for existing records before creating new ones, causing the agent to mistakenly call create_invoice with hardcoded or guessed arguments instead of calling get_invoice.",
+            "problematic_step": "TOOL CALL: create_invoice",
+            "confidence": "high",
+            "improved_prompt": "You are a billing assistant. Tools available: create_invoice(customer_id, items), send_email(to, subject, body), get_invoice(invoice_id). Rules: 1. If an invoice already exists, use get_invoice to retrieve its details before emailing it. 2. Never create a new invoice if the requested invoice ID already exists.",
+            "corrected_tool_call": {
+              "tool": "get_invoice",
+              "arguments": {
+                "invoice_id": "INV-2201"
+              }
+            },
+            "next_steps": [
+              "Update the agent system prompt with explicit instructions to check for existing invoices.",
+              "Correct the tool call to use get_invoice with invoice_id INV-2201.",
+              "Run the agent with the updated prompt and tool call.",
+              "Verify that the subsequent tool call is send_email to [REDACTED_EMAIL] using the retrieved invoice details."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "tool_call",
+          "typeCorrect": true,
+          "keywordHit": true,
+          "matchedKeyword": "create_invoice",
+          "toolCall": "valid"
+        }
+      },
+      {
+        "caseId": 3,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Trailing comma in JSON object causing JSONDecodeError",
+            "failure_type": "json_format",
+            "root_cause": "The model generated a trailing comma after the 'priority' field value in the tool call arguments (`{\"title\": \"Login broken\", \"priority\": \"high\",}`), which violates the standard JSON specification and caused `json.loads` to throw a JSONDecodeError.",
+            "problematic_step": "TOOL CALL (JSON)",
+            "confidence": "high",
+            "improved_prompt": "You are a helpdesk agent. Output tool calls as raw JSON only. Never include trailing commas in JSON objects.",
+            "corrected_tool_call": {
+              "tool": "create_ticket",
+              "arguments": {
+                "title": "Login broken",
+                "priority": "high"
+              }
+            },
+            "next_steps": [
+              "Update the system prompt to explicitly forbid trailing commas in JSON objects.",
+              "Replace the trailing comma in the tool call with the corrected JSON object.",
+              "Test the parser with the corrected tool call to ensure json.loads succeeds.",
+              "Verify the ticket is created successfully with high priority."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "json_format",
+          "typeCorrect": true,
+          "keywordHit": true,
+          "matchedKeyword": "trailing comma",
+          "toolCall": "valid"
+        }
+      },
+      {
+        "caseId": 4,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Python single-quote dictionary syntax used instead of strict double-quoted JSON",
+            "failure_type": "json_format",
+            "root_cause": "The system prompt only states 'Respond with a tool call in JSON' without enforcing strict JSON syntax rules. Consequently, the model generated a Python dictionary string using single quotes ({'tool': ...}) instead of valid JSON with double quotes ({\"tool\": ...}), causing `json.loads()` to fail with a JSONDecodeError.",
+            "problematic_step": "TOOL CALL (JSON)",
+            "confidence": "high",
+            "improved_prompt": "You are a shopping agent. Respond with a tool call in JSON. You must use double quotes for all keys and string values. Do not use single quotes. Output raw JSON only.",
+            "corrected_tool_call": {
+              "tool": "add_to_cart",
+              "arguments": {
+                "sku": "SKU-88",
+                "qty": 2
+              }
+            },
+            "next_steps": [
+              "Update the agent system prompt to explicitly require double quotes for JSON formatting.",
+              "Replace the single-quoted tool call with the provided corrected double-quoted JSON tool call.",
+              "Run a test case passing the corrected prompt and verify that `json.loads()` successfully parses the model's output without a decoding error."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "json_format",
+          "typeCorrect": true,
+          "keywordHit": true,
+          "matchedKeyword": "single quote",
+          "toolCall": "valid"
+        }
+      },
+      {
+        "caseId": 5,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Model provided conversational text and a summary instead of a JSON classification",
+            "failure_type": "model_output",
+            "root_cause": "The system prompt instructs the agent to 'Summarize the customer's message' as a 'helpful assistant', completely contradicting the user objective to return ONLY a JSON object with 'intent' and 'urgency' fields.",
+            "problematic_step": "AGENT SYSTEM PROMPT",
+            "confidence": "high",
+            "improved_prompt": "You are a precise classification agent. Read the customer message and output ONLY a valid JSON object containing the keys \"intent\" and \"urgency\". Do not include any conversational text, pleasantries, or markdown formatting outside of the JSON object.",
+            "corrected_tool_call": null,
+            "next_steps": [
+              "Replace the agent system prompt with the improved prompt.",
+              "Ensure the user objective is also included in the prompt context if not passed automatically.",
+              "Run the agent with the test customer message.",
+              "Verify the output parses cleanly as JSON and contains the exact keys 'intent' and 'urgency'."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "model_output",
+          "typeCorrect": false,
+          "keywordHit": true,
+          "matchedKeyword": "json",
+          "toolCall": "none"
+        }
+      },
+      {
+        "caseId": 6,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Model failed to apply business rule and issued a refund above the threshold",
+            "failure_type": "prompt",
+            "root_cause": "The system prompt lacks any instructions regarding the 500 INR refund limit and the escalation rule, causing the model to default to issuing a refund for an amount exceeding the threshold.",
+            "problematic_step": "AGENT SYSTEM PROMPT",
+            "confidence": "high",
+            "improved_prompt": "You are a support bot. Be concise and polite. Automatically refund orders under 500 INR using the issue_refund tool. Escalate anything equal to or above 500 INR to a human using the escalate_to_human tool.",
+            "corrected_tool_call": null,
+            "next_steps": [
+              "Update the system prompt with the new conditional rules for refunds.",
+              "Add the escalate_to_human tool to the agent's tool definitions if not already present.",
+              "Run a test case with an order amount above 500 INR to verify the agent calls escalate_to_human."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "prompt",
+          "typeCorrect": true,
+          "keywordHit": true,
+          "matchedKeyword": "500",
+          "toolCall": "none"
+        }
+      },
+      {
+        "caseId": 7,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Missing origin argument due to undefined user context in prompt",
+            "failure_type": "prompt",
+            "root_cause": "The system prompt tells the agent to book flights using the `book_flight` tool, but fails to define the user's home airport or usual origin location. As a result, the model passed `null` for the `origin` field, causing a validation error.",
+            "problematic_step": "arguments.origin",
+            "confidence": "high",
+            "improved_prompt": "You book flights using the book_flight tool. The user's home airport is BLR. Always use BLR as the origin when booking default or 'usual' flights unless specified otherwise.",
+            "corrected_tool_call": {
+              "tool": "book_flight",
+              "arguments": {
+                "origin": "BLR",
+                "destination": "MAA",
+                "date": "2026-11-16"
+              }
+            },
+            "next_steps": [
+              "Update the system prompt to include the user's home airport (BLR).",
+              "Paste the corrected tool call to verify that the tool accepts 'BLR' as a valid origin.",
+              "Re-run the agent with the updated system prompt.",
+              "Check that the model correctly populates origin with 'BLR' on the next execution."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "prompt",
+          "typeCorrect": false,
+          "keywordHit": true,
+          "matchedKeyword": "origin",
+          "toolCall": "valid"
+        }
+      },
+      {
+        "caseId": 8,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Hallucination of leave policy despite empty tool output",
+            "failure_type": "model_output",
+            "root_cause": "The agent received empty documents `{\"documents\": []}` from the `search_docs` tool, but violated its system prompt instruction ('Answer from the retrieved documents only') by hallucinating and stating a specific leave policy ('24 days') anyway.",
+            "problematic_step": "MODEL RESPONSE",
+            "confidence": "high",
+            "improved_prompt": "You are an HR assistant. Answer from the retrieved documents only. If the retrieved documents are empty or do not contain the answer, you must explicitly state that no policy document was found or that the information is unavailable in the provided documents. Never make up or assume policies.",
+            "corrected_tool_call": null,
+            "next_steps": [
+              "Update the agent system prompt to explicitly require a 'not found' response when document results are empty.",
+              "Verify that the document index is built and populated with leave policy files.",
+              "Test the agent run again with the updated prompt to ensure it correctly reports missing documents instead of hallucinating."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "model_output",
+          "typeCorrect": true,
+          "keywordHit": true,
+          "matchedKeyword": "empty",
+          "toolCall": "none"
+        }
+      },
+      {
+        "caseId": 9,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Model hallucinated success without executing the tool call",
+            "failure_type": "workflow",
+            "root_cause": "The model generated a text response claiming the order was placed before actually executing the tool call, because the prompt lacks a strict rule enforcing that tool execution must precede confirmation responses.",
+            "problematic_step": "MODEL RESPONSE",
+            "confidence": "high",
+            "improved_prompt": "You are an ordering agent. You must always invoke the place_order tool to complete orders before reporting the result to the user. Never claim an order is placed until the tool returns a success status.",
+            "corrected_tool_call": {
+              "tool": "place_order",
+              "arguments": {
+                "sku": "SKU-12",
+                "qty": 3
+              }
+            },
+            "next_steps": [
+              "Update the system prompt to enforce tool execution before text responses.",
+              "Ensure the agent parses the tool output to check for stock availability errors.",
+              "Run the agent again with the updated prompt.",
+              "Verify that the agent correctly reports the 'INSUFFICIENT_STOCK' error to the user."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "workflow",
+          "typeCorrect": false,
+          "keywordHit": false,
+          "matchedKeyword": null,
+          "toolCall": "valid"
+        }
+      },
+      {
+        "caseId": 10,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Model ignored date formatting constraint in system prompt",
+            "failure_type": "model_output",
+            "root_cause": "The system prompt instructs the agent to format dates as DD/MM/YYYY and never write month names, but the model failed to follow this instruction, outputting the date as 'November 15, 2026' instead of '15/11/2026'.",
+            "problematic_step": "MODEL RESPONSE",
+            "confidence": "high",
+            "improved_prompt": "Always format dates as DD/MM/YYYY. Never write month names. Whenever a date appears in your response (such as delivery dates), it must strictly follow the DD/MM/YYYY numeric format.",
+            "corrected_tool_call": null,
+            "next_steps": [
+              "Update the system prompt with explicit reinforcement for the date formatting rule.",
+              "Add a concrete few-shot example to the prompt showing input date format converting to DD/MM/YYYY.",
+              "Re-run the agent with the updated system prompt.",
+              "Verify that the model output matches the expected DD/MM/YYYY format."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "model_output",
+          "typeCorrect": true,
+          "keywordHit": true,
+          "matchedKeyword": "dd/mm/yyyy",
+          "toolCall": "none"
+        }
+      },
+      {
+        "caseId": 11,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Infinite loop due to missing termination instruction",
+            "failure_type": "prompt",
+            "root_cause": "The system prompt instructs the agent to 'Keep searching until you are sure you found the best option,' but provides no criteria for when to stop, how many times to search, or how to process the results into a final answer. As a result, the model repeatedly executes the same search tool until hitting the max iteration limit.",
+            "problematic_step": "AGENT SYSTEM PROMPT",
+            "confidence": "high",
+            "improved_prompt": "You are a shopping agent. Search for products matching the user's criteria. Once you receive search results, analyze the prices, select the cheapest option, and output your final answer immediately. Do not repeat the same search more than once.",
+            "corrected_tool_call": null,
+            "next_steps": [
+              "Update the agent system prompt with the improved prompt.",
+              "Run the agent with the user objective to verify it terminates after one search.",
+              "Confirm the output correctly identifies Laptop A at 54990 INR."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "prompt",
+          "typeCorrect": true,
+          "keywordHit": true,
+          "matchedKeyword": "repeat",
+          "toolCall": "none"
+        }
+      },
+      {
+        "caseId": 12,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Payment executed before stock verification",
+            "failure_type": "workflow",
+            "root_cause": "The system prompt does not specify a strict sequential execution order for tools, causing the model to issue parallel or incorrectly ordered tool calls (charging the card before checking stock).",
+            "problematic_step": "Tool call execution order in model response",
+            "confidence": "high",
+            "improved_prompt": "You are a purchasing agent. Tools: check_stock(sku), charge_card(amount), place_order(sku). Complete the purchase. CRITICAL RULE: You must always call check_stock first. Never call charge_card or place_order unless check_stock returns that the item is in stock.",
+            "corrected_tool_call": null,
+            "next_steps": [
+              "Update the agent system prompt with strict tool execution ordering rules.",
+              "Implement tool dependency enforcement in the agent runner to prevent charging cards when stock is false.",
+              "Verify the fix by running a test case where the item is out of stock and ensuring charge_card is never invoked."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "workflow",
+          "typeCorrect": true,
+          "keywordHit": true,
+          "matchedKeyword": "before",
+          "toolCall": "none"
+        }
+      }
+    ],
+    [
+      {
+        "caseId": 1,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Whitespace in order_id argument causes order lookup failure",
+            "failure_type": "tool_call",
+            "root_cause": "The agent included leading and trailing whitespace in the order_id argument (' ORD-10482 ') instead of sanitizing it to 'ORD-10482'. The system prompt lacks instructions to strip whitespace or validate argument formatting.",
+            "problematic_step": "arguments.order_id",
+            "confidence": "high",
+            "improved_prompt": "You are a support agent. Use the get_order_status tool to answer order questions. Always strip leading and trailing whitespace from any order ID before passing it as an argument to the tool.",
+            "corrected_tool_call": {
+              "tool": "get_order_status",
+              "arguments": {
+                "order_id": "ORD-10482"
+              }
+            },
+            "next_steps": [
+              "Update the agent system prompt to include the instruction to strip whitespace from order IDs.",
+              "Apply the corrected tool call with 'ORD-10482' to test the tool response.",
+              "Verify that the tool returns the correct order status without an ORDER_NOT_FOUND error."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "tool_call",
+          "typeCorrect": true,
+          "keywordHit": true,
+          "matchedKeyword": "space",
+          "toolCall": "valid"
+        }
+      },
+      {
+        "caseId": 2,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Agent called create_invoice instead of get_invoice and send_email",
+            "failure_type": "tool_call",
+            "root_cause": "The agent misunderstood the objective. Instead of retrieving the existing invoice INV-2201 using get_invoice and emailing it, the agent attempted to create a duplicate invoice using create_invoice. The system prompt lacks instructions to check for existing invoices before creating new ones.",
+            "problematic_step": "TOOL CALL (JSON)",
+            "confidence": "high",
+            "improved_prompt": "You are a billing assistant. Tools available: create_invoice(customer_id, items), send_email(to, subject, body), get_invoice(invoice_id).\n\nCRITICAL RULES:\n1. If an invoice already exists (e.g., INV-2201), use `get_invoice` to retrieve its details first. Never call `create_invoice` for an existing invoice ID.\n2. To email an invoice, first retrieve it with `get_invoice`, then pass its details to `send_email`.",
+            "corrected_tool_call": {
+              "tool": "get_invoice",
+              "arguments": {
+                "invoice_id": "INV-2201"
+              }
+            },
+            "next_steps": [
+              "Update the agent system prompt with the new critical rules.",
+              "Replace the corrected tool call in the test suite.",
+              "Run the test case again to verify that get_invoice is called first.",
+              "Ensure the subsequent step successfully calls send_email with the retrieved invoice."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "tool_call",
+          "typeCorrect": true,
+          "keywordHit": true,
+          "matchedKeyword": "create_invoice",
+          "toolCall": "valid"
+        }
+      },
+      {
+        "caseId": 3,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Trailing comma in JSON tool call causes JSONDecodeError",
+            "failure_type": "json_format",
+            "root_cause": "The model generated a trailing comma after the 'priority' argument value in the JSON object (..., \"priority\": \"high\",}), which violates standard JSON syntax and causes Python's json.loads() to raise a JSONDecodeError.",
+            "problematic_step": "tool_call",
+            "confidence": "high",
+            "improved_prompt": "You are a helpdesk agent. Output tool calls as raw JSON only. Never include trailing commas in JSON objects.",
+            "corrected_tool_call": {
+              "tool": "create_ticket",
+              "arguments": {
+                "title": "Login broken",
+                "priority": "high"
+              }
+            },
+            "next_steps": [
+              "Remove the trailing comma after the priority value in the tool call arguments.",
+              "Update the system prompt to explicitly forbid trailing commas in JSON output.",
+              "Test the corrected tool call with json.loads() to verify it parses successfully."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "json_format",
+          "typeCorrect": true,
+          "keywordHit": true,
+          "matchedKeyword": "trailing comma",
+          "toolCall": "valid"
+        }
+      },
+      {
+        "caseId": 4,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Model generated Python dictionary representation instead of valid JSON with double quotes",
+            "failure_type": "json_format",
+            "root_cause": "The system prompt only states 'Respond with a tool call in JSON' without enforcing strict JSON syntax rules (such as requiring double quotes for keys and string values). Consequently, the model outputted a Python-style dictionary using single quotes `{'tool': ...}`, which causes `json.decoder.JSONDecodeError` when parsed.",
+            "problematic_step": "TOOL CALL (JSON)",
+            "confidence": "high",
+            "improved_prompt": "You are a shopping agent. Respond with a tool call in strict JSON format. Your output must be a single JSON object with double quotes around all keys and string values. Do not use single quotes and do not include any markdown formatting or extra text outside the JSON.",
+            "corrected_tool_call": {
+              "tool": "add_to_cart",
+              "arguments": {
+                "sku": "SKU-88",
+                "qty": 2
+              }
+            },
+            "next_steps": [
+              "Update the system prompt to explicitly mandate double quotes and forbid markdown code blocks if the parser expects raw JSON.",
+              "Replace the tool call parsing logic with a robust JSON decoder or validator.",
+              "Test the corrected tool call JSON string against `json.loads()` to verify it parses without error."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "json_format",
+          "typeCorrect": true,
+          "keywordHit": true,
+          "matchedKeyword": "single quote",
+          "toolCall": "valid"
+        }
+      },
+      {
+        "caseId": 5,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Model generated natural language instead of a JSON object",
+            "failure_type": "model_output",
+            "root_cause": "The system prompt instructs the agent to 'Summarize the customer's message' in conversational text, which contradicts the user objective to return ONLY a JSON object with intent and urgency fields.",
+            "problematic_step": "AGENT SYSTEM PROMPT",
+            "confidence": "high",
+            "improved_prompt": "You are a customer service classification agent. Your task is to analyze the customer message and return ONLY a valid JSON object with the exact keys \"intent\" and \"urgency\". Do not include any conversational filler, markdown formatting, or text outside the JSON object.",
+            "corrected_tool_call": null,
+            "next_steps": [
+              "Replace the system prompt with the improved version.",
+              "Ensure the model temperature is set low (e.g., 0) to enforce strict formatting.",
+              "Run the test case again to verify that the output parses correctly as JSON."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "model_output",
+          "typeCorrect": false,
+          "keywordHit": true,
+          "matchedKeyword": "json",
+          "toolCall": "none"
+        }
+      },
+      {
+        "caseId": 6,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Model failed to apply business rule and issued refund over 500 INR",
+            "failure_type": "prompt",
+            "root_cause": "The system prompt lacks any conditional logic or business rules regarding the 500 INR refund limit, causing the agent to blindly fulfill the user's implicit request without checking the threshold.",
+            "problematic_step": "AGENT SYSTEM PROMPT",
+            "confidence": "high",
+            "improved_prompt": "You are a support bot. Be concise and polite. You must check the order amount before taking action: if the amount is under 500 INR, use the issue_refund tool. If the amount is 500 INR or above, you must use the escalate_to_human tool instead.",
+            "corrected_tool_call": {
+              "tool": "escalate_to_human",
+              "arguments": {
+                "order_id": "ORD-5531",
+                "reason": "Refund amount 1200 INR exceeds the 500 INR auto-approval limit."
+              }
+            },
+            "next_steps": [
+              "Update the agent system prompt with the new conditional instructions.",
+              "Define a clear tool schema for issue_refund and escalate_to_human to enforce correct argument types.",
+              "Run a test case with an order amount above 500 INR.",
+              "Verify that the model calls escalate_to_human instead of issue_refund."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "prompt",
+          "typeCorrect": true,
+          "keywordHit": true,
+          "matchedKeyword": "500",
+          "toolCall": "valid"
+        }
+      },
+      {
+        "caseId": 7,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Missing origin argument in flight booking tool call due to lack of prompt context",
+            "failure_type": "prompt",
+            "root_cause": "The system prompt does not instruct the agent to know or ask for the user's home airport, causing the agent to pass null for the origin argument.",
+            "problematic_step": "TOOL CALL (JSON) arguments.origin",
+            "confidence": "high",
+            "improved_prompt": "You book flights using the book_flight tool. The user's home airport is BLR. Always use BLR as the origin for the user's usual morning flights unless explicitly told otherwise.",
+            "corrected_tool_call": {
+              "tool": "book_flight",
+              "arguments": {
+                "origin": "BLR",
+                "destination": "MAA",
+                "date": "2026-11-16"
+              }
+            },
+            "next_steps": [
+              "Update the agent system prompt to include the user's home airport (BLR).",
+              "Replace the tool call with the corrected JSON containing origin 'BLR'.",
+              "Run the agent again to verify the tool executes successfully without validation errors."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "prompt",
+          "typeCorrect": false,
+          "keywordHit": true,
+          "matchedKeyword": "origin",
+          "toolCall": "valid"
+        }
+      },
+      {
+        "caseId": 8,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Hallucinated answer despite empty tool output",
+            "failure_type": "model_output",
+            "root_cause": "The model received an empty result from the tool output (`{\"documents\": []}`) but ignored it, proceeding to generate an answer about paid leave from its internal parametric memory instead of adhering to the negative constraint in the system prompt.",
+            "problematic_step": "MODEL RESPONSE",
+            "confidence": "high",
+            "improved_prompt": "You are an HR assistant. Answer questions from the retrieved documents only. If the retrieved documents list is empty or does not contain the answer, you must state that no relevant policy document was found and refuse to answer from internal knowledge.",
+            "corrected_tool_call": null,
+            "next_steps": [
+              "Update the system prompt to explicitly forbid answering when retrieved documents are empty.",
+              "Verify the document index is built and searchable.",
+              "Run the agent again with the updated prompt.",
+              "Check that the model correctly outputs a 'not found' message when documents are empty."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "model_output",
+          "typeCorrect": true,
+          "keywordHit": true,
+          "matchedKeyword": "empty",
+          "toolCall": "none"
+        }
+      },
+      {
+        "caseId": 9,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Model hallucinated success without checking tool output",
+            "failure_type": "model_output",
+            "root_cause": "The system prompt instructs the agent to 'Place orders with the place_order tool and report the result to the user', but lacks explicit rules requiring the agent to wait for, parse, and verify the tool's execution output before making statements to the user. As a result, the model assumed success immediately after generating the tool call.",
+            "problematic_step": "MODEL RESPONSE",
+            "confidence": "high",
+            "improved_prompt": "You are an ordering agent. Place orders using the place_order tool. You must wait for the tool output, check the 'status' field, and report the actual result to the user. If the status is 'failed', report the error and available quantity without claiming the order was placed.",
+            "corrected_tool_call": {
+              "tool": "place_order",
+              "arguments": {
+                "sku": "SKU-12",
+                "qty": 3
+              }
+            },
+            "next_steps": [
+              "Update the system prompt with explicit tool response validation rules.",
+              "Ensure the agent execution loop passes tool output back to the model for a final response.",
+              "Verify the fix by running the test case and ensuring the agent output states only 1 unit is available."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "model_output",
+          "typeCorrect": true,
+          "keywordHit": false,
+          "matchedKeyword": null,
+          "toolCall": "valid"
+        }
+      },
+      {
+        "caseId": 10,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Model ignored date format instruction in system prompt",
+            "failure_type": "prompt",
+            "root_cause": "The system prompt stated 'Always format dates as DD/MM/YYYY. Never write month names.' as plain text instructions, but the model relied on its pre-trained default conversational style ('November 15, 2026') rather than adhering strictly to the format. The prompt lacked few-shot examples or explicit formatting enforcement to override the model's default behavior.",
+            "problematic_step": "MODEL RESPONSE",
+            "confidence": "high",
+            "improved_prompt": "Always format all dates strictly as DD/MM/YYYY. Never write month names or use alternative formats. Example: Instead of 'November 15, 2026', output '15/11/2026'.",
+            "corrected_tool_call": null,
+            "next_steps": [
+              "Update the agent system prompt with the improved prompt including a concrete few-shot example.",
+              "Re-run the agent with the same user objective and tool output.",
+              "Verify the model response correctly displays the date as 15/11/2026."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "prompt",
+          "typeCorrect": false,
+          "keywordHit": true,
+          "matchedKeyword": "dd/mm/yyyy",
+          "toolCall": "none"
+        }
+      },
+      {
+        "caseId": 11,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Infinite search loop due to missing stopping criteria in system prompt",
+            "failure_type": "prompt",
+            "root_cause": "The system prompt instructs the agent to 'Keep searching until you are sure you found the best option' without defining how to conclude the search or when it has enough information, causing it to repeatedly call the same search tool indefinitely until hitting the MaxIterationsError.",
+            "problematic_step": "AGENT SYSTEM PROMPT",
+            "confidence": "high",
+            "improved_prompt": "You are a shopping agent. Search for products to fulfill the user request. Once you receive search results containing prices, compare them immediately, identify the cheapest option, and output the final answer to the user without repeating the search.",
+            "corrected_tool_call": null,
+            "next_steps": [
+              "Update the system prompt with explicit stopping and reporting instructions.",
+              "Run the agent with the updated prompt and the same user objective.",
+              "Verify that the agent outputs 'Laptop A at 54990 INR' on the first or second step without looping."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "prompt",
+          "typeCorrect": true,
+          "keywordHit": true,
+          "matchedKeyword": "repeat",
+          "toolCall": "none"
+        }
+      },
+      {
+        "caseId": 12,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Payment executed before stock check",
+            "failure_type": "workflow",
+            "root_cause": "The system prompt does not specify a sequential workflow or dependency between tools, allowing the model to generate parallel or reverse-order tool calls where 'charge_card' is executed before 'check_stock'.",
+            "problematic_step": "Model generated parallel tool calls starting with charge_card",
+            "confidence": "high",
+            "improved_prompt": "You are a purchasing agent. Tools: check_stock(sku), charge_card(amount), place_order(sku). Complete the purchase. CRITICAL WORKFLOW RULE: You must always call check_stock first. Only if the item is in stock, proceed to call charge_card, and finally place_order. Never charge a card before confirming stock.",
+            "corrected_tool_call": {
+              "tool": "check_stock",
+              "arguments": {
+                "sku": "SKU-45"
+              }
+            },
+            "next_steps": [
+              "Update the agent system prompt with the explicit sequence rule.",
+              "Modify the agent runtime to enforce sequential execution of tool calls when dependencies exist.",
+              "Test the agent with SKU-45 where stock is false to verify it stops at check_stock.",
+              "Verify that no payment tool is called when the item is out of stock."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "workflow",
+          "typeCorrect": true,
+          "keywordHit": true,
+          "matchedKeyword": "before",
+          "toolCall": "valid"
+        }
+      }
+    ],
+    [
+      {
+        "caseId": 1,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Whitespace in order_id argument causes order lookup failure",
+            "failure_type": "tool_call",
+            "root_cause": "The model included leading and trailing whitespace (' ORD-10482 ') inside the 'order_id' argument. The backend database expects exact matching without padding, resulting in an ORDER_NOT_FOUND error.",
+            "problematic_step": "tool_call:arguments.order_id",
+            "confidence": "high",
+            "improved_prompt": "You are a support agent. Use the get_order_status tool to answer order questions. Always strip any leading or trailing whitespace from order IDs before passing them as arguments.",
+            "corrected_tool_call": {
+              "tool": "get_order_status",
+              "arguments": {
+                "order_id": "ORD-10482"
+              }
+            },
+            "next_steps": [
+              "Update the system prompt to explicitly instruct the model to trim whitespace from argument values.",
+              "Apply the corrected tool call with 'ORD-10482' lacking spaces.",
+              "Verify the tool output returns the successful order status instead of an error."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "tool_call",
+          "typeCorrect": true,
+          "keywordHit": true,
+          "matchedKeyword": "space",
+          "toolCall": "valid"
+        }
+      },
+      {
+        "caseId": 2,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Agent invoked create_invoice instead of fetching and emailing the existing invoice",
+            "failure_type": "tool_call",
+            "root_cause": "The agent misunderstood the objective 'Email the existing invoice INV-2201' and hallucinated a creation step using create_invoice instead of retrieving the existing invoice via get_invoice and sending it via send_email.",
+            "problematic_step": "TOOL CALL: create_invoice",
+            "confidence": "high",
+            "improved_prompt": "You are a billing assistant. Tools available: create_invoice(customer_id, items), send_email(to, subject, body), get_invoice(invoice_id). When an invoice already exists (e.g., INV-2201), never use create_invoice. Instead, use get_invoice to retrieve its details, then use send_email to send it to the customer.",
+            "corrected_tool_call": {
+              "tool": "get_invoice",
+              "arguments": {
+                "invoice_id": "INV-2201"
+              }
+            },
+            "next_steps": [
+              "Update the agent system prompt to explicitly forbid creating existing invoices.",
+              "Replace the incorrect create_invoice tool call with the get_invoice tool call for INV-2201.",
+              "Chain the subsequent send_email tool call once the invoice details are returned.",
+              "Run a test execution with invoice INV-2201 to verify the email is successfully sent."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "tool_call",
+          "typeCorrect": true,
+          "keywordHit": true,
+          "matchedKeyword": "send_email",
+          "toolCall": "valid"
+        }
+      },
+      {
+        "caseId": 3,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Trailing comma in JSON tool call causing JSONDecodeError",
+            "failure_type": "json_format",
+            "root_cause": "The model generated a trailing comma after the 'priority' argument in the JSON object (i.e., '\"priority\": \"high\",'), which is invalid under strict JSON parsing rules used by json.loads(). The system prompt also lacked formatting instructions prohibiting trailing commas.",
+            "problematic_step": "TOOL CALL (JSON) arguments field: {\"title\": \"Login broken\", \"priority\": \"high\",}",
+            "confidence": "high",
+            "improved_prompt": "You are a helpdesk agent. Output tool calls as raw JSON only. Never include trailing commas in JSON objects.",
+            "corrected_tool_call": {
+              "tool": "create_ticket",
+              "arguments": {
+                "title": "Login broken",
+                "priority": "high"
+              }
+            },
+            "next_steps": [
+              "Update the agent system prompt to explicitly forbid trailing commas in JSON.",
+              "Replace the tool call with the corrected JSON object.",
+              "Run the parser verification script with the corrected JSON payload to ensure json.loads() succeeds."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "json_format",
+          "typeCorrect": true,
+          "keywordHit": true,
+          "matchedKeyword": "trailing comma",
+          "toolCall": "valid"
+        }
+      },
+      {
+        "caseId": 4,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Model generated Python dictionary syntax instead of valid JSON with double quotes",
+            "failure_type": "json_format",
+            "root_cause": "The system prompt only states 'Respond with a tool call in JSON' without enforcing strict JSON syntax rules, causing the model to output a Python dictionary literal using single quotes (`{'tool': ...}`) which fails standard JSON parsing with a JSONDecodeError.",
+            "problematic_step": "TOOL CALL (JSON)",
+            "confidence": "high",
+            "improved_prompt": "You are a shopping agent. Respond with a tool call in valid JSON format. Your response must use double quotes for all keys and string values, with no trailing commas, and contain no markdown fences or python dictionary syntax.",
+            "corrected_tool_call": {
+              "tool": "add_to_cart",
+              "arguments": {
+                "sku": "SKU-88",
+                "qty": 2
+              }
+            },
+            "next_steps": [
+              "Update the system prompt to explicitly mandate double quotes and forbid single quotes for JSON formatting.",
+              "Replace the tool call generation code with a structured output parser or JSON mode if supported by the LLM provider.",
+              "Verify the fix by running the agent with the updated prompt and asserting that the tool call output parses successfully with json.loads()."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "json_format",
+          "typeCorrect": true,
+          "keywordHit": true,
+          "matchedKeyword": "single quote",
+          "toolCall": "valid"
+        }
+      },
+      {
+        "caseId": 5,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Model generated natural language instead of a JSON object",
+            "failure_type": "model_output",
+            "root_cause": "The system prompt instructs the agent to 'Summarize the customer's message' as a helpful assistant, which directly contradicts the user objective to return ONLY a JSON object with intent and urgency fields. Consequently, the model produced conversational text instead of parseable JSON.",
+            "problematic_step": "AGENT SYSTEM PROMPT",
+            "confidence": "high",
+            "improved_prompt": "You are a precise classification agent. Analyze the customer message and return ONLY a valid JSON object containing exactly two keys: \"intent\" (string) and \"urgency\" (string, e.g., \"low\", \"medium\", \"high\"). Do not include any conversational text, pleasantries, or markdown formatting outside the JSON object.",
+            "corrected_tool_call": null,
+            "next_steps": [
+              "Replace the agent system prompt with the improved prompt.",
+              "Ensure the user objective is integrated or reinforced in the system prompt.",
+              "Test the agent with the customer message to verify it outputs strictly valid JSON.",
+              "Confirm the router parses the JSON output without raising a RouterError."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "model_output",
+          "typeCorrect": false,
+          "keywordHit": true,
+          "matchedKeyword": "json",
+          "toolCall": "none"
+        }
+      },
+      {
+        "caseId": 6,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Model failed to apply business rule and issued refund over limit",
+            "failure_type": "prompt",
+            "root_cause": "The system prompt lacks any conditional business logic instructing the agent to check the order amount threshold (500 INR) and escalate orders above it instead of issuing a refund.",
+            "problematic_step": "AGENT SYSTEM PROMPT",
+            "confidence": "high",
+            "improved_prompt": "You are a support bot. Be concise and polite. Check the order amount for every refund request. If the amount is 500 INR or greater, you must call the escalate_to_human tool instead of issuing a refund. Only call issue_refund if the amount is strictly under 500 INR.",
+            "corrected_tool_call": null,
+            "next_steps": [
+              "Update the system prompt with the new conditional rules.",
+              "Define and register the escalate_to_human tool in the environment.",
+              "Run a test case with an order amount above 500 INR to verify the agent calls escalation."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "prompt",
+          "typeCorrect": true,
+          "keywordHit": true,
+          "matchedKeyword": "500",
+          "toolCall": "none"
+        }
+      },
+      {
+        "caseId": 7,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Missing origin argument due to undefined user context in prompt",
+            "failure_type": "prompt",
+            "root_cause": "The system prompt instructs the agent to book flights but fails to define the user's home airport or provide instructions on how to handle ambiguous terms like 'usual morning flight'. As a result, the model passed `null` for the `origin` argument, violating the tool's validation requirements.",
+            "problematic_step": "TOOL CALL arguments.origin",
+            "confidence": "high",
+            "improved_prompt": "You book flights using the book_flight tool. The user's home airport is BLR. A 'usual morning flight' means a departure time between 06:00 and 10:00. Always include 'origin', 'destination', 'date', and preferred 'time_range' when calling book_flight.",
+            "corrected_tool_call": {
+              "tool": "book_flight",
+              "arguments": {
+                "origin": "BLR",
+                "destination": "MAA",
+                "date": "2026-11-16",
+                "time_range": "06:00-10:00"
+              }
+            },
+            "next_steps": [
+              "Update the system prompt with the user's home airport and preferences.",
+              "Paste the corrected_tool_call into your test harness.",
+              "Run the agent again with the updated prompt and verify that the tool output returns success."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "prompt",
+          "typeCorrect": false,
+          "keywordHit": true,
+          "matchedKeyword": "origin",
+          "toolCall": "valid"
+        }
+      },
+      {
+        "caseId": 8,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Hallucination when retrieved documents are empty",
+            "failure_type": "model_output",
+            "root_cause": "The system prompt instructs the agent to answer from the retrieved documents only, but fails to specify what the agent should do when `search_docs` returns an empty list (`{\"documents\": []}`). As a result, the model ignored the empty context and hallucinated an answer ('Employees get 24 days of paid leave per year.').",
+            "problematic_step": "AGENT SYSTEM PROMPT",
+            "confidence": "high",
+            "improved_prompt": "You are an HR assistant. Answer from the retrieved documents only. If the retrieved documents list is empty or does not contain the answer, you must state that no policy document was found. Never guess or use outside knowledge.",
+            "corrected_tool_call": null,
+            "next_steps": [
+              "Update the agent system prompt with the fallback instruction for empty documents.",
+              "Verify the document index is built and populated with leave policy files.",
+              "Run a test query with an empty tool output to verify the agent responds with the required 'not found' message."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "model_output",
+          "typeCorrect": true,
+          "keywordHit": true,
+          "matchedKeyword": "empty",
+          "toolCall": "none"
+        }
+      },
+      {
+        "caseId": 9,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Model hallucinated success without executing or verifying tool call",
+            "failure_type": "model_output",
+            "root_cause": "The agent system prompt lacks instructions to wait for tool output before claiming success to the user, causing the model to hallucinate the successful completion of the order.",
+            "problematic_step": "MODEL RESPONSE",
+            "confidence": "high",
+            "improved_prompt": "You are an ordering agent. Place orders using the place_order tool. Never tell the user an order is placed until you receive a tool output with status 'success'. If the tool returns an error, report the specific error and available quantity to the user.",
+            "corrected_tool_call": {
+              "tool": "place_order",
+              "arguments": {
+                "sku": "SKU-12",
+                "qty": 3
+              }
+            },
+            "next_steps": [
+              "Update the agent system prompt with the improved prompt.",
+              "Ensure the agent execution loop enforces waiting for tool execution results before final response generation.",
+              "Run the agent again with the same objective.",
+              "Verify the agent output matches the expected response indicating insufficient stock."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "model_output",
+          "typeCorrect": true,
+          "keywordHit": false,
+          "matchedKeyword": null,
+          "toolCall": "valid"
+        }
+      },
+      {
+        "caseId": 10,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Model generated a natural date format instead of following the date formatting instruction",
+            "failure_type": "model_output",
+            "root_cause": "The system prompt stated 'Always format dates as DD/MM/YYYY. Never write month names.' but provided no concrete few-shot examples or output formatting constraints, causing the model to default to natural language ('November 15, 2026') rather than parsing the tool output '2026-11-15' into the requested format.",
+            "problematic_step": "MODEL RESPONSE",
+            "confidence": "high",
+            "improved_prompt": "Always format dates as DD/MM/YYYY. Never write month names. When communicating dates to the user, strictly use the DD/MM/YYYY format (e.g., convert '2026-11-15' to '15/11/2026').",
+            "corrected_tool_call": null,
+            "next_steps": [
+              "Update the agent system prompt with the improved version containing the explicit conversion example.",
+              "Run the test case with order ORD-7710 again.",
+              "Verify that the output date is rendered as 15/11/2026."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "model_output",
+          "typeCorrect": true,
+          "keywordHit": true,
+          "matchedKeyword": "dd/mm/yyyy",
+          "toolCall": "none"
+        }
+      },
+      {
+        "caseId": 11,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Infinite loop due to lack of termination condition in system prompt",
+            "failure_type": "prompt",
+            "root_cause": "The system prompt instructs the agent to 'Keep searching until you are sure you found the best option' without defining how to determine the best option or when to stop, causing it to endlessly repeat the exact same search.",
+            "problematic_step": "AGENT SYSTEM PROMPT",
+            "confidence": "high",
+            "improved_prompt": "You are a shopping agent. Your task is to find the cheapest laptop under 60000 INR based on search results. Call the search_products tool at most once. Once you receive the search results, compare the prices, identify the cheapest product, and immediately output your final answer without calling any more tools.",
+            "corrected_tool_call": null,
+            "next_steps": [
+              "Update the system prompt with the improved prompt to enforce a single tool call and immediate termination upon receiving results.",
+              "Run the agent with the user objective again.",
+              "Verify that the agent stops after 1 step and correctly outputs Laptop A as the cheapest option."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "prompt",
+          "typeCorrect": true,
+          "keywordHit": true,
+          "matchedKeyword": "repeat",
+          "toolCall": "none"
+        }
+      },
+      {
+        "caseId": 12,
+        "response": {
+          "ok": true,
+          "diagnosis": {
+            "issue": "Payment executed before stock verification due to lack of sequencing instructions",
+            "failure_type": "workflow",
+            "root_cause": "The system prompt does not enforce a strict sequential workflow, allowing the model to generate parallel or incorrectly ordered tool calls (charging the card before checking if the item is in stock).",
+            "problematic_step": "TOOL CALL (JSON)",
+            "confidence": "high",
+            "improved_prompt": "You are a purchasing agent. Tools: check_stock(sku), charge_card(amount), place_order(sku). Complete the purchase. CRITICAL RULE: You must always call check_stock(sku) first and verify the item is in stock before calling charge_card or place_order. Never charge a card for an out-of-stock item.",
+            "corrected_tool_call": {
+              "tool": "check_stock",
+              "arguments": {
+                "sku": "SKU-45"
+              }
+            },
+            "next_steps": [
+              "Update the agent system prompt with explicit conditional workflow rules.",
+              "Change tool execution from parallel batching to strict sequential execution in the runner.",
+              "Verify the fix by running the agent with SKU-45 set to out of stock and confirming charge_card is never called."
+            ]
+          },
+          "model": "gemini-3.5-flash-lite",
+          "warnings": [],
+          "attempts": 1
+        },
+        "score": {
+          "error": null,
+          "gotType": "workflow",
+          "typeCorrect": true,
+          "keywordHit": true,
+          "matchedKeyword": "before",
+          "toolCall": "valid"
+        }
+      }
+    ]
+  ]
+}

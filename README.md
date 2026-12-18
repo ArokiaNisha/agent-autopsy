@@ -87,11 +87,11 @@ Diagnosis + warnings + redaction summary + schema check -> browser
 <!-- EVAL_TABLE_START -->
 | Metric | Result |
 |---|---|
-| Failure-type accuracy | **TO FILL AFTER RUN** |
-| Correct in all 3 runs | **TO FILL AFTER RUN** |
-| Same failure type in all 3 runs | **TO FILL AFTER RUN** |
+| Failure-type accuracy, per run (3 runs) | **9/12, 9/12, 10/12** |
+| Correct in all 3 runs | **8/12** |
+| Same failure type in all 3 runs | **10/12** |
 
-No evaluation has been run yet, so there are no published numbers. Run the command below; it fills this table and writes [evals/RESULTS.md](evals/RESULTS.md).
+Measured on 2026-12-18 with model `gemini-3.5-flash-lite`. Full table and misses: [evals/RESULTS.md](evals/RESULTS.md).
 <!-- EVAL_TABLE_END -->
 
 ```bash
