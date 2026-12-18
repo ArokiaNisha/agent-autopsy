@@ -149,6 +149,13 @@ All keys stay in backend environment variables (a local `.env`, or Vercel projec
 | `ANTHROPIC_MODEL` | optional | default `claude-haiku-5-5` |
 | `LLM_MAX_TOKENS` | optional | default 8000 |
 | `LLM_TEMPERATURE` | optional | not sent unless set (reasoning models reject it) |
+| `RATE_LIMIT_PER_MIN` | optional | requests per IP per minute, default 10 |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | optional | shared rate-limit counters (also accepts Vercel's `KV_REST_API_URL` / `KV_REST_API_TOKEN`) |
+| `DAILY_REQUEST_CAP` | optional | max requests per UTC day across all callers; needs Upstash |
+
+### Protecting your LLM quota
+
+The API has no login, so anyone with the URL can call it. Without Redis the per-IP limit lives in memory and resets on every cold start, so treat it as best effort. For a public deployment, add a free [Upstash Redis](https://upstash.com) database (Vercel Marketplace, or set the two `UPSTASH_*` variables) and set `DAILY_REQUEST_CAP`. Counters are then shared by all instances, and the daily cap bounds your worst-case spend. If Redis is unreachable the API falls back to the in-memory limit instead of failing. Also set a monthly spend limit in your LLM provider dashboard.
 
 OpenAI requests use `max_completion_tokens`, not the deprecated `max_tokens`.
 
@@ -163,7 +170,7 @@ No network and no API key needed. The tests cover redaction (including false pos
 ## Deploy
 
 1. **Vercel:** import the repo, framework preset *Other*. Vercel installs `requirements.txt` and runs `api/debug.py` as a Python function.
-2. Set `LLM_PROVIDER` and the matching variables from the Configuration table. Optionally set `ALLOWED_ORIGINS` (for example `https://arokianisha.github.io`) if the page is hosted elsewhere.
+2. Set `LLM_PROVIDER` and the matching variables from the Configuration table. Optionally set `ALLOWED_ORIGINS` (for example `https://your-frontend.example.com`) only if the static frontend is hosted on a different origin than the API.
 3. After changing an environment variable, redeploy.
 
 The API key lives only in Vercel environment variables. It is never in the browser or in this repository.
@@ -180,6 +187,7 @@ agent-autopsy/
 │   ├── redact.py         # secret / PII masking
 │   ├── validate.py       # JSON extraction + normalization
 │   ├── schema_check.py   # verify a corrected tool call against a pasted schema
+│   ├── ratelimit.py      # per-IP + daily limits (Upstash Redis, in-memory fallback)
 │   └── service.py        # the flow: redact, call model, retry, verify
 ├── evals/
 │   ├── cases.json        # 12 machine-readable cases

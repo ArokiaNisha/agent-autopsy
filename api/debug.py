@@ -4,15 +4,16 @@ Env vars (see .env.example; keys stay on the server, never in the browser or the
   LLM_PROVIDER         openai (default) | anthropic
   OPENAI_API_KEY, OPENAI_MODEL            required when LLM_PROVIDER=openai
   ANTHROPIC_API_KEY, ANTHROPIC_MODEL      required key when LLM_PROVIDER=anthropic
-  ALLOWED_ORIGINS      (optional, comma separated, e.g. https://arokianisha.github.io)
+  ALLOWED_ORIGINS      (optional, comma separated, e.g. https://your-frontend.example.com)
   RATE_LIMIT_PER_MIN   (optional, default 10 requests per IP per minute)
+  UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN   (optional) shared rate limit across Vercel instances
+  DAILY_REQUEST_CAP    (optional, needs Upstash) max requests per UTC day across all callers
   SERVE_STATIC=1       (local dev only) also serve index.html, app.js, styles.css
 """
 from __future__ import annotations
 
 import os
 import sys
-import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -24,24 +25,11 @@ from fastapi.exceptions import RequestValidationError  # noqa: E402
 from fastapi.responses import JSONResponse  # noqa: E402
 from starlette.exceptions import HTTPException as StarletteHTTPException  # noqa: E402
 
-from autopsy import providers, service  # noqa: E402
+from autopsy import providers, ratelimit, service  # noqa: E402
+from autopsy.ratelimit import HITS  # noqa: E402,F401  (re-exported: tests clear it)
 from autopsy.models import MAX_FIELD_CHARS, DebugRequest, DebugResponse  # noqa: E402
 
 app = FastAPI(title="Agent Autopsy API", docs_url=None, redoc_url=None, openapi_url=None)
-
-RATE_WINDOW_S = 60.0
-HITS: dict[str, list[float]] = {}  # best effort, in memory (resets on cold start)
-
-
-def rate_limited(ip: str) -> bool:
-    limit = int(os.environ.get("RATE_LIMIT_PER_MIN") or 10)
-    now = time.monotonic()
-    recent = [t for t in HITS.get(ip, []) if now - t < RATE_WINDOW_S]
-    recent.append(now)
-    HITS[ip] = recent
-    if len(HITS) > 5000:
-        HITS.clear()
-    return len(recent) > limit
 
 
 def _error(status: int, message: str) -> JSONResponse:
@@ -100,8 +88,9 @@ async def _unexpected(_: Request, __: Exception):
 async def debug(body: DebugRequest, request: Request) -> DebugResponse:
     providers.load_config()  # raises ConfigError (500) naming the missing variable
     ip = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip() or (request.client.host if request.client else "unknown")
-    if rate_limited(ip):
-        raise service.ApiError(429, "Too many requests. Please wait a minute and try again.")
+    blocked = await ratelimit.check(ip)
+    if blocked:
+        raise service.ApiError(429, blocked)
     # Looked up at call time so tests (and a future swap) can replace service.call_llm.
     return await service.run_debug(body, call_model=service.call_llm)
 
