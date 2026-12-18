@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Agent Autopsy: find why your AI agent failed</title>
-  <meta name="description" content="Paste a failed AI agent run and get the root cause, an improved prompt and a corrected tool call. Powered by BharatCode.">
+  <meta name="description" content="Paste a failed AI agent run and get the root cause, an improved prompt and a corrected tool call.">
   <meta name="theme-color" content="#070b14">
   <meta property="og:title" content="Agent Autopsy">
   <meta property="og:description" content="Find why your AI agent failed. Fix the prompt, tool call, or workflow.">
@@ -47,7 +47,7 @@
         <div class="hero-copy">
           <span class="powered-badge">
             <span class="pulse" aria-hidden="true"></span>
-            Powered by BharatCode
+            Open source · FastAPI backend
           </span>
           <h1>Find why your AI agent <span class="grad">failed.</span></h1>
           <p class="lead">Paste a failed agent run. Get the root cause, the exact step that broke, a rewritten prompt and a corrected tool call, ready to copy and re-run.</p>
@@ -95,7 +95,7 @@
           <article class="card step">
             <span class="step-num">2</span>
             <h3>Get a structured autopsy</h3>
-            <p>A BharatCode model finds the earliest likely failure, classifies it and explains the root cause with a confidence level.</p>
+            <p>An LLM finds the earliest likely failure, classifies it and explains the root cause with a confidence level.</p>
           </article>
           <article class="card step">
             <span class="step-num">3</span>
@@ -190,7 +190,7 @@
           <section class="card result-card" id="resultPanel" aria-live="polite">
             <div class="card-title">
               <h3>Autopsy report</h3>
-              <span class="powered-mini">Powered by BharatCode</span>
+              <span class="powered-mini">Open source</span>
             </div>
 
             <div id="resultEmpty" class="state state-empty">
@@ -204,7 +204,7 @@
             <div id="resultLoading" class="state state-loading" hidden>
               <div class="spinner" aria-hidden="true"></div>
               <h4>Running the autopsy...</h4>
-              <p>A BharatCode model is tracing the earliest point of failure. This usually takes 5 to 30 seconds.</p>
+              <p>The model is tracing the earliest point of failure. This usually takes 5 to 30 seconds.</p>
             </div>
 
             <div id="resultError" class="state state-error" hidden role="alert">
@@ -352,7 +352,7 @@
           <h2>FAQ</h2>
         </div>
         <details class="card faq">
-          <summary>Is my BharatCode API key exposed in the browser?</summary>
+          <summary>Is my LLM API key exposed in the browser?</summary>
           <p>No. The browser only talks to a small serverless backend. The key is stored as an environment variable on the backend and is never sent to the page.</p>
         </details>
         <details class="card faq">
@@ -369,7 +369,7 @@
         </details>
         <details class="card faq">
           <summary>Which model does it use?</summary>
-          <p>Agent Autopsy calls the BharatCode model API using an OpenAI-compatible chat completions request. The model name is configurable on the backend.</p>
+          <p>Agent Autopsy calls OpenAI (Chat Completions) or Anthropic (Messages API), chosen by the backend owner. The provider and model are server settings, not something the page can change.</p>
         </details>
       </div>
     </section>
@@ -379,9 +379,9 @@
     <div class="wrap footer-inner">
       <div>
         <strong>Agent Autopsy</strong>
-        <span class="muted"> · Built for the BharatCode Build League · MIT License</span>
+        <span class="muted"> · MIT License</span>
       </div>
-      <span class="powered-badge small">Powered by BharatCode</span>
+      <span class="powered-badge small">Open source</span>
     </div>
   </footer>
 

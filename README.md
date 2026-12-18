@@ -4,18 +4,13 @@
 
 [![CI](https://github.com/ArokiaNisha/agent-autopsy/actions/workflows/ci.yml/badge.svg)](https://github.com/ArokiaNisha/agent-autopsy/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-3b82f6)](LICENSE)
-[![Powered by BharatCode](https://img.shields.io/badge/Powered%20by-BharatCode-22d3ee)](https://bharatcode.ai)
+![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776ab) ![FastAPI](https://img.shields.io/badge/FastAPI-Pydantic-009688)
 
 **Live demo:** https://agent-autopsy-gamma.vercel.app
 
 Paste a failed agent run (prompt, tool call, tool output, error). Agent Autopsy finds the earliest likely failure and returns a structured diagnosis, a rewritten prompt and a corrected tool call.
-Secrets, emails and phone numbers are masked on the server before anything reaches the model.
-It runs on the BharatCode model API (`qwen-3.8-27b`) behind one small Vercel function. No login, no database.
-
-<!-- Demo GIF: add docs/screenshots/demo.gif, then uncomment the next line
-![Demo](docs/screenshots/demo.gif)
--->
-*Demo GIF: not recorded yet.*
+The backend is Python (FastAPI + Pydantic) on a Vercel function. It masks secrets and personal data before calling the model, validates the model's JSON, and can check the fix against your tool schema.
+The LLM provider is configurable: OpenAI (Chat Completions shape) or Anthropic (Messages API), chosen with `LLM_PROVIDER`. No login, no database.
 
 ## What you get
 
@@ -32,97 +27,144 @@ It runs on the BharatCode model API (`qwen-3.8-27b`) behind one small Vercel fun
 
 The UI also has a Before / After view, copy buttons, saved cases (browser localStorage) and Markdown download.
 
-**Verify fix (optional):** paste the tool's JSON Schema (or the whole tool definition) in the *Tool schema* field. After the diagnosis, the backend checks the corrected tool call's arguments against it and shows PASS or FAIL with the exact errors. It supports a subset of JSON Schema (`type`, `required`, `properties`, `enum`, `pattern`, `items`, `minimum`/`maximum`, `anyOf`/`oneOf` and a few more) and lists any keywords it did not check, such as `$ref`.
+**Verify fix (optional):** paste the tool's JSON Schema, or the whole tool definition, into the *Tool schema* field. The backend then checks the corrected call's arguments with the `jsonschema` library and shows PASS or FAIL with the exact errors. Remote `$ref` lookups are disabled, and `format` is not enforced (the UI says so).
+
+## Example: before and after
+
+From eval case 1 (`evals/cases.json`). A support agent looks up an order that exists, but the lookup fails.
+
+**Before** (tool call that failed with `ORDER_NOT_FOUND`):
+
+```json
+{"tool": "get_order_status", "arguments": {"order_id": " ORD-10482 "}}
+```
+
+**After** (the fix this case expects):
+
+```json
+{"tool": "get_order_status", "arguments": {"order_id": "ORD-10482"}}
+```
+
+Expected diagnosis: `failure_type: tool_call`, root cause is the leading and trailing spaces in `order_id`, and the prompt should tell the agent to trim IDs. This is the hand-written expectation used for scoring, not a recorded model answer. The real output is worded differently each time.
 
 ## Screenshots
 
-| Input form | Result panel | Before / After |
-|---|---|---|
-| ![Input form](docs/screenshots/01-input-form.png) | ![Result panel](docs/screenshots/02-result-panel.png) | ![Before and after](docs/screenshots/03-before-after.png) |
+Screenshots are not added yet. They need a real model run; the steps are in [docs/screenshots/README.md](docs/screenshots/README.md). After adding them, remove the comment markers around the table:
 
-See [docs/screenshots/README.md](docs/screenshots/README.md) for what each shot should show.
+<!--
+| Diagnosis | Before / After |
+|---|---|
+| ![Diagnosis](docs/screenshots/diagnosis.png) | ![Before and after](docs/screenshots/before-after.png) |
+-->
 
 ## How it works
 
 ```text
-Browser (form)
-   |  POST /api/debug
+Browser (static page: index.html, app.js)
+   |  POST /api/debug  (JSON)
    v
-Vercel function (api/debug.js)
-   1. validate input and size limits, rate limit per IP
-   2. redact secrets / emails / phones         (lib/redact.js)
-   3. call BharatCode chat completions         (key from env var only)
-   4. parse + validate the JSON answer         (lib/validate.js)
+FastAPI app on a Vercel Python function (api/debug.py)
+   1. Pydantic validates the request: size limits, required fields
+   2. per-IP rate limit
+   3. redact secrets / emails / phones              autopsy/redact.py
+   4. call the configured LLM (OpenAI or Anthropic)  autopsy/providers.py  (key from env var only)
+   5. extract + normalize the JSON answer           autopsy/validate.py
       one retry if the answer is not usable JSON
-   5. check the corrected call against the     (lib/schema-check.js)
-      pasted tool schema, if any
+   6. check the corrected call against your schema  autopsy/schema_check.py
    v
-Diagnosis + redaction summary -> browser
+Diagnosis + warnings + redaction summary + schema check -> browser
 ```
 
 ## Evaluation
 
-12 realistic failed runs live in [`evals/cases.json`](evals/cases.json) (human-readable version: [`EVAL_CASES.md`](EVAL_CASES.md)), two for each failure type. `scripts/run-evals.js` sends each case to `/api/debug` three times and records:
+12 realistic failed runs live in [`evals/cases.json`](evals/cases.json) (human-readable version: [`EVAL_CASES.md`](EVAL_CASES.md)), two for each failure type. `scripts/run_evals.py` sends each case to `/api/debug` three times and records:
 
 - expected vs actual `failure_type`
 - whether the root cause mentions a key idea (simple keyword check, not proof of correctness)
 - whether the corrected tool call is valid JSON
 - whether the three runs agree
 
+<!-- EVAL_TABLE_START -->
 | Metric | Result |
 |---|---|
-| Failure-type accuracy | **TO FILL AFTER RUN** (X/12) |
-| Correct in all 3 runs | **TO FILL AFTER RUN** (X/12) |
-| Same type in all 3 runs | **TO FILL AFTER RUN** (X/12) |
+| Failure-type accuracy | **TO FILL AFTER RUN** |
+| Correct in all 3 runs | **TO FILL AFTER RUN** |
+| Same failure type in all 3 runs | **TO FILL AFTER RUN** |
 
-No evaluation has been run yet, so there are no published numbers. Full table and misses will appear in [evals/RESULTS.md](evals/RESULTS.md) after you run:
+No evaluation has been run yet, so there are no published numbers. Run the command below; it fills this table and writes [evals/RESULTS.md](evals/RESULTS.md).
+<!-- EVAL_TABLE_END -->
 
 ```bash
-npx vercel dev        # terminal 1 (needs your key in .env)
-npm run evals         # terminal 2: 36 real model calls, about 10 minutes
+python scripts/run_evals.py --url https://agent-autopsy-gamma.vercel.app/api/debug
 ```
+
+This makes 36 real model calls (about 10 minutes) and uses your LLM provider quota. The script needs no API key; the key stays on the server.
 
 ## Design decisions
 
 - **Guided form, not one text box.** Each field (system prompt, tool call, tool output, error, expected output) is a different kind of evidence. Separate fields stop people leaving out the part that explains the bug.
 - **Earliest failure first.** A tool error is usually a symptom of a bad tool call or prompt before it. The system prompt tells the model to blame the earliest cause, not the last error.
-- **Fixed JSON schema.** The UI, the copy buttons and the evals all depend on the same fields. The backend validates every answer, repairs small problems (fences, trailing commas, wrong casing), falls back to safe values with a visible warning, and retries once on unusable output.
+- **Fixed JSON schema, enforced in code.** The UI, the copy buttons and the evals all depend on the same fields. Pydantic models define the request and the diagnosis. The extraction step repairs small problems (code fences, trailing commas, wrong casing), falls back to safe values with a visible warning, and retries once on unusable output.
 - **Redact before sending.** People paste real logs. Masking obvious secrets and personal data on the server, before the model call, is a cheap safety net. It is not a guarantee (see limitations).
+- **Real JSON Schema for the verify step.** It uses the `jsonschema` library instead of a hand-written checker, with remote `$ref` fetching turned off so a pasted schema can never make the server call a URL.
 
 ## Known limitations
 
 - **No published accuracy yet.** Until the evals are run, treat every diagnosis as a hypothesis. The model can be wrong, and `confidence` is not a measured probability.
 - **The 12 eval cases were written by the project author.** They are a small smoke test, not a benchmark. The root-cause keyword check is rough.
 - **Redaction is regex-based and best effort.** It misses secrets with no recognizable pattern, and it can mask harmless text (any email address, or a 10-digit ID starting with 6 to 9 that looks like a mobile number). The model sees `[REDACTED_...]` placeholders, which can slightly change a diagnosis.
-- **Agent Autopsy only sees what you paste.** It cannot re-run your agent. The optional schema check only proves the corrected call matches the schema you pasted, not that the fix works.
-- **No authentication.** CORS limits browsers, not other clients. Anyone who finds the backend URL can spend your BharatCode quota. The per-IP rate limit is in memory and resets on cold starts.
-- **Your text goes to BharatCode.** Check BharatCode's own privacy terms before pasting anything sensitive.
-- **Needs BharatCode API access.** Without an eligible plan or verified student access the API returns 402 and the app shows that error.
-- **Tests run on Node 22 in CI.** The Vercel project is set to Node 26.x. The code uses only standard Node features.
+- **Agent Autopsy only sees what you paste.** It cannot re-run your agent. The schema check only proves the corrected call matches the schema you pasted, not that the fix works.
+- **No authentication.** CORS limits browsers, not other clients. Anyone who finds the backend URL can spend your LLM provider quota. The per-IP rate limit is in memory and resets on cold starts.
+- **Your text goes to the LLM provider** (OpenAI or Anthropic, whichever you configure), after redaction. Check that provider's privacy terms before pasting anything sensitive.
+- **Needs a funded provider account.** With no credit or an invalid key the provider returns 401, 402 or 429 and the app shows a clear error.
 
 ## Run locally
 
-Needs Node.js and a BharatCode API key.
+Needs Python 3.12 or newer and an OpenAI or Anthropic API key.
 
 ```bash
 git clone https://github.com/ArokiaNisha/agent-autopsy.git
 cd agent-autopsy
-cp .env.example .env      # Windows: copy .env.example .env
-# edit .env and set BHARATCODE_API_KEY
-npx vercel dev            # open http://localhost:3000
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
+cp .env.example .env               # Windows: copy .env.example .env
+# edit .env: set LLM_PROVIDER and the matching key (see Configuration)
+uvicorn api.debug:app --env-file .env --port 3000
 ```
 
-Run the unit tests (no network, no API key needed):
+Open http://localhost:3000. With `SERVE_STATIC=1` (set in `.env.example`) the same server also serves the web page.
+
+## Configuration
+
+All keys stay in backend environment variables (a local `.env`, or Vercel project settings). Never commit `.env`.
+
+| Variable | Needed when | Meaning |
+|---|---|---|
+| `LLM_PROVIDER` | optional | `openai` (default) or `anthropic` |
+| `OPENAI_API_KEY` | provider `openai` | your OpenAI key |
+| `OPENAI_MODEL` | provider `openai` | a model name your account can use (no default is assumed) |
+| `OPENAI_BASE_URL` | optional | any OpenAI-compatible endpoint (default `https://api.openai.com/v1`) |
+| `ANTHROPIC_API_KEY` | provider `anthropic` | your Anthropic key |
+| `ANTHROPIC_MODEL` | optional | default `claude-haiku-5-5` |
+| `LLM_MAX_TOKENS` | optional | default 8000 |
+| `LLM_TEMPERATURE` | optional | not sent unless set (reasoning models reject it) |
+
+OpenAI requests use `max_completion_tokens`, not the deprecated `max_tokens`.
+
+## Tests
 
 ```bash
-npm test
+pytest
 ```
+
+No network and no API key needed. The tests cover redaction (including false positives), JSON extraction and normalization, the schema check, the API (validation, retry, error mapping, CORS, rate limit), the eval scoring, and a check that README links point to files that exist.
 
 ## Deploy
 
-1. **Backend + site on Vercel:** import the repo, framework preset *Other*, and set `BHARATCODE_API_KEY`, `BHARATCODE_MODEL=qwen-3.8-27b` and `ALLOWED_ORIGINS` (your GitHub Pages origin, if you use it).
-2. **Optional GitHub Pages frontend:** Settings, Pages, deploy from `main` and `/ (root)`. Set `BACKEND_URL` in `app.js` to your Vercel URL.
-3. After changing an environment variable, redeploy in Vercel.
+1. **Vercel:** import the repo, framework preset *Other*. Vercel installs `requirements.txt` and runs `api/debug.py` as a Python function.
+2. Set `LLM_PROVIDER` and the matching variables from the Configuration table. Optionally set `ALLOWED_ORIGINS` (for example `https://arokianisha.github.io`) if the page is hosted elsewhere.
+3. After changing an environment variable, redeploy.
 
 The API key lives only in Vercel environment variables. It is never in the browser or in this repository.
 
@@ -130,31 +172,30 @@ The API key lives only in Vercel environment variables. It is never in the brows
 
 ```text
 agent-autopsy/
-├── BharatCode.txt        # required by the BharatCode Build League, keep in the repo root
-├── README.md
-├── EVAL_CASES.md         # human-readable eval cases
-├── LICENSE
-├── index.html  styles.css  app.js     # frontend
-├── api/debug.js          # POST /api/debug (Vercel function)
-├── lib/
-│   ├── redact.js         # secret / PII masking
-│   ├── validate.js       # parse + normalize the model's JSON
-│   └── schema-check.js   # verify a corrected tool call against a pasted schema
+├── index.html  styles.css  app.js     # static frontend
+├── api/debug.py          # FastAPI app: POST /api/debug (Vercel function)
+├── autopsy/
+│   ├── models.py         # Pydantic request, diagnosis and response models
+│   ├── prompt.py         # system prompt and message builder
+│   ├── redact.py         # secret / PII masking
+│   ├── validate.py       # JSON extraction + normalization
+│   ├── schema_check.py   # verify a corrected tool call against a pasted schema
+│   └── service.py        # the flow: redact, call model, retry, verify
 ├── evals/
 │   ├── cases.json        # 12 machine-readable cases
-│   ├── score.js          # scoring + report rendering
-│   └── RESULTS.md        # filled in by npm run evals
-├── scripts/run-evals.js  # eval runner (real model calls)
-├── tests/                # node:test unit tests
+│   ├── score.py          # scoring + report rendering
+│   └── RESULTS.md        # filled in by scripts/run_evals.py
+├── scripts/run_evals.py  # eval runner (real model calls)
+├── tests/                # pytest suite
+├── EVAL_CASES.md  examples/  docs/
 ├── .github/workflows/ci.yml
-├── examples/  docs/
-└── package.json  vercel.json  .env.example
+└── requirements.txt  requirements-dev.txt  vercel.json  pytest.ini
 ```
 
 ## Roadmap
 
 - Run the evals and publish the real results
-- Full JSON Schema support in the verify step (`$ref`, `allOf`, `format`)
+- Add the three screenshots
 - Import runs from common agent log formats
 - Shared case history for teams
 
@@ -162,4 +203,3 @@ agent-autopsy/
 
 MIT © 2026 Arokia Nisha. See [LICENSE](LICENSE).
 
-Built for the BharatCode Build League. Powered by BharatCode.

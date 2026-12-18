@@ -20,3 +20,10 @@ Thumbs.db
 .idea/
 .vscode/
 *.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
