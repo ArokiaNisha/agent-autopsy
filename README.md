@@ -191,6 +191,7 @@ agent-autopsy/
 │   └── RESULTS.md        # filled in by scripts/run_evals.py
 ├── scripts/run_evals.py  # eval runner (real model calls)
 ├── tests/                # pytest suite
+├── screenshots/        # README screenshots
 ├── EVAL_CASES.md  examples/  docs/
 ├── .github/workflows/ci.yml
 └── requirements.txt  requirements-dev.txt  vercel.json  pytest.ini
