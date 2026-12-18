@@ -149,6 +149,11 @@
               <textarea id="toolCall" class="mono" rows="5" placeholder='{"name": "tool_name", "arguments": { ... }}'></textarea>
             </label>
 
+            <label class="field">
+              <span class="label">Tool schema <em class="opt">optional</em></span>
+              <textarea id="toolSchema" class="mono" rows="3" placeholder='JSON Schema for the tool arguments, or the whole tool definition. Used to check the corrected tool call.'></textarea>
+            </label>
+
             <div class="field-row">
               <label class="field">
                 <span class="label">Tool output</span>
@@ -177,7 +182,7 @@
 
             <p class="privacy">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-              <span><strong>Privacy:</strong> no API key is stored in your browser. Your input goes to a small backend that calls the BharatCode API securely and keeps nothing. Saved cases live only in this browser's localStorage. Avoid pasting real secrets or personal data.</span>
+              <span><strong>Privacy:</strong> no API key is stored in your browser. Before analysis, the backend masks API keys, tokens, passwords, emails and phone numbers (best effort) and keeps nothing. Saved cases live only in this browser's localStorage. Redaction can miss things, so still avoid pasting real secrets or personal data.</span>
             </p>
           </form>
 
@@ -224,6 +229,8 @@
                   <span class="badge" id="confBadge"></span>
                   <span class="model-tag" id="modelTag"></span>
                 </div>
+                <p class="notice notice-redact" id="redactionNote" hidden></p>
+                <p class="notice notice-warn" id="warningNote" hidden></p>
 
                 <div class="block">
                   <h5>Root cause</h5>
@@ -249,6 +256,7 @@
                     <button type="button" class="btn btn-ghost btn-xs" id="btnCopyTool">Copy</button>
                   </div>
                   <pre class="code" id="correctedToolCall"></pre>
+                  <p class="notice" id="verifyNote" hidden></p>
                 </div>
 
                 <div class="block">

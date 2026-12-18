@@ -2,255 +2,161 @@
 
 > **Find why your AI agent failed. Fix the prompt, tool call, or workflow.**
 
-[![Powered by BharatCode](https://img.shields.io/badge/Powered%20by-BharatCode-22d3ee?style=for-the-badge)](https://bharatcode.ai)
-[![License: MIT](https://img.shields.io/badge/License-MIT-3b82f6?style=for-the-badge)](LICENSE)
-[![Built for BharatCode Build League](https://img.shields.io/badge/Built%20for%20BharatCode%20Build%20League-0e1628?style=for-the-badge)](https://bharatcode.ai)
+[![CI](https://github.com/ArokiaNisha/agent-autopsy/actions/workflows/ci.yml/badge.svg)](https://github.com/ArokiaNisha/agent-autopsy/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-3b82f6)](LICENSE)
+[![Powered by BharatCode](https://img.shields.io/badge/Powered%20by-BharatCode-22d3ee)](https://bharatcode.ai)
 
 **Live demo:** https://agent-autopsy-gamma.vercel.app
 
-**GitHub repository:** https://github.com/ArokiaNisha/agent-autopsy
+Paste a failed agent run (prompt, tool call, tool output, error). Agent Autopsy finds the earliest likely failure and returns a structured diagnosis, a rewritten prompt and a corrected tool call.
+Secrets, emails and phone numbers are masked on the server before anything reaches the model.
+It runs on the BharatCode model API (`qwen-3.8-27b`) behind one small Vercel function. No login, no database.
 
-**Backend API endpoint:** https://agent-autopsy-agbw3tt5o-arokianishaaldy-9310s-projects.vercel.app/api/debug
+<!-- Demo GIF: add docs/screenshots/demo.gif, then uncomment the next line
+![Demo](docs/screenshots/demo.gif)
+-->
+*Demo GIF: not recorded yet.*
 
-Paste a failed agent run. Get the root cause, the exact step that broke, a rewritten prompt and a corrected tool call, ready to copy and re-run.
+## What you get
 
----
-
-## The problem
-
-AI agents rarely fail loudly. They fail because of:
-
-- An ambiguous or incomplete system prompt
-- The wrong tool being picked for the job
-- A bad argument, for example `" ORD-10482 "` with stray spaces
-- Invalid JSON in a tool call, such as trailing commas, single quotes or markdown fences
-- Missing context or badly formatted output
-
-Developers then spend time reading prompts, model replies, tool outputs and error messages to understand what went wrong first.
-
-## The solution
-
-**Agent Autopsy** is a lightweight web app that turns a failed agent run into a structured diagnosis.
-
-You fill a guided form, a BharatCode model analyzes it, and you get:
-
-| Field | What you get |
+| Field | Meaning |
 |---|---|
-| Issue | A short, specific title |
-| Failure type | `prompt`, `tool_call`, `json_format`, `missing_context`, `model_output` or `workflow` |
-| Root cause | A clear explanation of why it failed |
-| Problematic step | The exact field or step that failed first |
-| Confidence | `high`, `medium` or `low` |
-| Improved prompt | A complete rewritten prompt |
-| Corrected tool call | Valid JSON you can copy and re-run, or `null` |
-| Next steps | Ordered actions, including how to verify the fix |
+| `issue` | Short title |
+| `failure_type` | `prompt`, `tool_call`, `json_format`, `missing_context`, `model_output` or `workflow` |
+| `root_cause` | Why it failed |
+| `problematic_step` | The exact field or step that failed first |
+| `confidence` | `high`, `medium` or `low` (reported by the model) |
+| `improved_prompt` | A complete rewritten prompt |
+| `corrected_tool_call` | Valid JSON you can copy, or `null` |
+| `next_steps` | Ordered actions, including how to verify the fix |
 
-## What makes it different
+The UI also has a Before / After view, copy buttons, saved cases (browser localStorage) and Markdown download.
 
-This is not a generic “paste an error into a chatbot” tool.
+**Verify fix (optional):** paste the tool's JSON Schema (or the whole tool definition) in the *Tool schema* field. After the diagnosis, the backend checks the corrected tool call's arguments against it and shows PASS or FAIL with the exact errors. It supports a subset of JSON Schema (`type`, `required`, `properties`, `enum`, `pattern`, `items`, `minimum`/`maximum`, `anyOf`/`oneOf` and a few more) and lists any keywords it did not check, such as `$ref`.
 
-It is a structured debugging workflow:
+## Screenshots
 
-1. A guided form captures the right evidence in the right fields.
-2. The prompt encourages earliest-failure-first reasoning, so a downstream tool error can be traced back to the bad call or prompt that caused it.
-3. The backend validates and normalizes a fixed JSON schema, so the UI stays consistent.
-4. You get runnable artifacts, such as an improved prompt and corrected tool call, not just advice.
+| Input form | Result panel | Before / After |
+|---|---|---|
+| ![Input form](docs/screenshots/01-input-form.png) | ![Result panel](docs/screenshots/02-result-panel.png) | ![Before and after](docs/screenshots/03-before-after.png) |
 
-## Key features
-
-- Guided debugging form
-- One-click realistic examples
-- Structured result panel
-- Failure type and confidence badges
-- Before / After comparison
-- Copy buttons for improved prompt and corrected tool call
-- Save cases in browser localStorage
-- Download diagnosis as Markdown
-- Dark, responsive developer-tool UI
-- No login and no database
-- BharatCode API key never exposed in the browser
+See [docs/screenshots/README.md](docs/screenshots/README.md) for what each shot should show.
 
 ## How it works
 
 ```text
-Browser frontend
-        |
-        |  POST /api/debug
-        v
-Vercel serverless function
-        |
-        |  Authorization: Bearer <BHARATCODE_API_KEY>
-        v
-BharatCode model API
-        |
-        |  Structured JSON diagnosis
-        v
-Validated result in browser
+Browser (form)
+   |  POST /api/debug
+   v
+Vercel function (api/debug.js)
+   1. validate input and size limits, rate limit per IP
+   2. redact secrets / emails / phones         (lib/redact.js)
+   3. call BharatCode chat completions         (key from env var only)
+   4. parse + validate the JSON answer         (lib/validate.js)
+      one retry if the answer is not usable JSON
+   5. check the corrected call against the     (lib/schema-check.js)
+      pasted tool schema, if any
+   v
+Diagnosis + redaction summary -> browser
 ```
-
-1. The frontend sends the form fields to `/api/debug`.
-2. The backend validates the request and builds a debugging prompt.
-3. It calls the BharatCode Chat Completions API.
-4. The model returns a structured JSON diagnosis.
-5. The backend validates and normalizes the response.
-6. The frontend displays the diagnosis, improved prompt, corrected tool call and next steps.
-
-## BharatCode API usage
-
-Agent Autopsy uses the BharatCode model API through an OpenAI-compatible Chat Completions request.
-
-- Endpoint: `https://bharatcode.ai/api/model/v1/chat/completions`
-- Authorization: `Bearer <BHARATCODE_API_KEY>`
-- Default model: `qwen-3.8-27b`
-- Temperature: `0.2`
-
-The API key is stored only as an environment variable in the Vercel backend. It is never exposed to the browser or committed to GitHub.
-
-## Privacy and API key safety
-
-- The BharatCode API key is stored only in the Vercel backend environment.
-- It is never included in frontend code or committed to GitHub.
-- `.env` files are ignored by Git.
-- The backend does not store requests in a database.
-- Saved cases are stored only in your browser’s localStorage.
-- Do not paste real passwords, API keys or personal data into the form.
-
-## Run locally
-
-Requirements:
-
-- Node.js 18 or newer
-- A BharatCode account with API access
-
-```bash
-git clone [https://github.com/ArokiaNisha/agent-autopsy.git](https://github.com/ArokiaNisha/agent-autopsy.git)
-cd agent-autopsy
-npm install
-cp .env.example .env
-```
-
-On Windows, use:
-
-```bash
-copy .env.example .env
-```
-
-Open `.env` and add:
-
-```env
-BHARATCODE_API_KEY=your_bharatcode_api_key
-BHARATCODE_MODEL=qwen-3.8-27b
-BHARATCODE_API_URL=[https://bharatcode.ai/api/model/v1/chat/completions](https://bharatcode.ai/api/model/v1/chat/completions)
-ALLOWED_ORIGINS=[https://ArokiaNisha.github.io](https://ArokiaNisha.github.io)
-```
-
-Then run:
-
-```bash
-npx vercel dev
-```
-
-Open:
-
-```text
-http://localhost:3000
-```
-
-## Try it yourself
-
-Open the live demo:
-
-https://agent-autopsy-gamma.vercel.app
-
-Load one of the built-in examples:
-
-- Whitespace in a tool argument
-- Invalid JSON tool call
-- Wrong tool selected
-
-Then click **Analyze failure**.
 
 ## Evaluation
 
-Agent Autopsy includes 12 realistic failed agent runs in `EVAL_CASES.md`.
+12 realistic failed runs live in [`evals/cases.json`](evals/cases.json) (human-readable version: [`EVAL_CASES.md`](EVAL_CASES.md)), two for each failure type. `scripts/run-evals.js` sends each case to `/api/debug` three times and records:
 
-Each case tests one failure type:
+- expected vs actual `failure_type`
+- whether the root cause mentions a key idea (simple keyword check, not proof of correctness)
+- whether the corrected tool call is valid JSON
+- whether the three runs agree
 
-- Tool call errors
-- JSON format errors
-- Prompt issues
-- Missing context
-- Model output issues
-- Workflow issues
+| Metric | Result |
+|---|---|
+| Failure-type accuracy | **TO FILL AFTER RUN** (X/12) |
+| Correct in all 3 runs | **TO FILL AFTER RUN** (X/12) |
+| Same type in all 3 runs | **TO FILL AFTER RUN** (X/12) |
 
-Run each case once and record:
+No evaluation has been run yet, so there are no published numbers. Full table and misses will appear in [evals/RESULTS.md](evals/RESULTS.md) after you run:
 
-- Expected failure type
-- Actual failure type
-- Whether the root cause was correct
-- Whether the suggested fix would work
-
-Failure-type accuracy is calculated as:
-
-```text
-correct failure types / 12
+```bash
+npx vercel dev        # terminal 1 (needs your key in .env)
+npm run evals         # terminal 2: 36 real model calls, about 10 minutes
 ```
 
-## Screenshots
+## Design decisions
 
-Add screenshots here after uploading them to `docs/screenshots/`.
+- **Guided form, not one text box.** Each field (system prompt, tool call, tool output, error, expected output) is a different kind of evidence. Separate fields stop people leaving out the part that explains the bug.
+- **Earliest failure first.** A tool error is usually a symptom of a bad tool call or prompt before it. The system prompt tells the model to blame the earliest cause, not the last error.
+- **Fixed JSON schema.** The UI, the copy buttons and the evals all depend on the same fields. The backend validates every answer, repairs small problems (fences, trailing commas, wrong casing), falls back to safe values with a visible warning, and retries once on unusable output.
+- **Redact before sending.** People paste real logs. Masking obvious secrets and personal data on the server, before the model call, is a cheap safety net. It is not a guarantee (see limitations).
 
-```md
+## Known limitations
 
+- **No published accuracy yet.** Until the evals are run, treat every diagnosis as a hypothesis. The model can be wrong, and `confidence` is not a measured probability.
+- **The 12 eval cases were written by the project author.** They are a small smoke test, not a benchmark. The root-cause keyword check is rough.
+- **Redaction is regex-based and best effort.** It misses secrets with no recognizable pattern, and it can mask harmless text (any email address, or a 10-digit ID starting with 6 to 9 that looks like a mobile number). The model sees `[REDACTED_...]` placeholders, which can slightly change a diagnosis.
+- **Agent Autopsy only sees what you paste.** It cannot re-run your agent. The optional schema check only proves the corrected call matches the schema you pasted, not that the fix works.
+- **No authentication.** CORS limits browsers, not other clients. Anyone who finds the backend URL can spend your BharatCode quota. The per-IP rate limit is in memory and resets on cold starts.
+- **Your text goes to BharatCode.** Check BharatCode's own privacy terms before pasting anything sensitive.
+- **Needs BharatCode API access.** Without an eligible plan or verified student access the API returns 402 and the app shows that error.
+- **Tests run on Node 22 in CI.** The Vercel project is set to Node 26.x. The code uses only standard Node features.
 
+## Run locally
 
+Needs Node.js and a BharatCode API key.
 
-
-
+```bash
+git clone https://github.com/ArokiaNisha/agent-autopsy.git
+cd agent-autopsy
+cp .env.example .env      # Windows: copy .env.example .env
+# edit .env and set BHARATCODE_API_KEY
+npx vercel dev            # open http://localhost:3000
 ```
 
-## Limitations
+Run the unit tests (no network, no API key needed):
 
-- The AI can be wrong. Always review the diagnosis before applying a fix.
-- Agent Autopsy only sees the information you paste.
-- It cannot automatically re-run your agent or verify that a fix works.
-- Results depend on BharatCode API availability and access.
-- The confidence value is model-reported, not a measured probability.
-- There is no automatic redaction of secrets in pasted text yet.
+```bash
+npm test
+```
 
-## Roadmap
+## Deploy
 
-- Redact secrets before sending text to the API
-- Add automated tests and CI for the backend
-- Publish evaluation accuracy results
-- Import runs from common agent log formats
-- Add team workspaces and shared case history
+1. **Backend + site on Vercel:** import the repo, framework preset *Other*, and set `BHARATCODE_API_KEY`, `BHARATCODE_MODEL=qwen-3.8-27b` and `ALLOWED_ORIGINS` (your GitHub Pages origin, if you use it).
+2. **Optional GitHub Pages frontend:** Settings, Pages, deploy from `main` and `/ (root)`. Set `BACKEND_URL` in `app.js` to your Vercel URL.
+3. After changing an environment variable, redeploy in Vercel.
+
+The API key lives only in Vercel environment variables. It is never in the browser or in this repository.
 
 ## Project structure
 
 ```text
 agent-autopsy/
-├── BharatCode.txt
+├── BharatCode.txt        # required by the BharatCode Build League, keep in the repo root
 ├── README.md
-├── EVAL_CASES.md
+├── EVAL_CASES.md         # human-readable eval cases
 ├── LICENSE
-├── .gitignore
-├── .env.example
-├── package.json
-├── vercel.json
-├── index.html
-├── styles.css
-├── app.js
-├── api/
-│   └── debug.js
-├── examples/
-│   ├── whitespace-tool-call.md
-│   ├── invalid-json-tool-call.md
-│   └── wrong-tool-selection.md
-└── docs/
-    ├── demo-script.md
-    └── screenshots/
+├── index.html  styles.css  app.js     # frontend
+├── api/debug.js          # POST /api/debug (Vercel function)
+├── lib/
+│   ├── redact.js         # secret / PII masking
+│   ├── validate.js       # parse + normalize the model's JSON
+│   └── schema-check.js   # verify a corrected tool call against a pasted schema
+├── evals/
+│   ├── cases.json        # 12 machine-readable cases
+│   ├── score.js          # scoring + report rendering
+│   └── RESULTS.md        # filled in by npm run evals
+├── scripts/run-evals.js  # eval runner (real model calls)
+├── tests/                # node:test unit tests
+├── .github/workflows/ci.yml
+├── examples/  docs/
+└── package.json  vercel.json  .env.example
 ```
+
+## Roadmap
+
+- Run the evals and publish the real results
+- Full JSON Schema support in the verify step (`$ref`, `allOf`, `format`)
+- Import runs from common agent log formats
+- Shared case history for teams
 
 ## License
 

@@ -8,7 +8,7 @@
   // After you deploy the backend to Vercel, paste its URL here (no trailing slash).
   // Example: "https://agent-autopsy-api.vercel.app"
   // When the site itself is served from Vercel or localhost, "/api/debug" is used automatically.
-  const BACKEND_URL = "https://agent-autopsy-agbw3tt5o-arokianishaaldy-9310s-projects.vercel.app/";
+  const BACKEND_URL = "https://agent-autopsy-gamma.vercel.app";
 
   const API_ENDPOINT = (() => {
     const h = location.hostname;
@@ -20,7 +20,7 @@
   const STORE_KEY = "agentAutopsy.cases.v1";
   const MAX_CASES = 50;
   const FIELD_IDS = [
-    "objective", "systemPrompt", "modelResponse", "toolCall",
+    "objective", "systemPrompt", "modelResponse", "toolCall", "toolSchema",
     "toolOutput", "errorMessage", "expectedOutput", "notes",
   ];
   const TYPE_LABELS = {
@@ -44,6 +44,11 @@
       modelResponse: "Sure, I'll look that up for you right away.",
       toolCall: JSON.stringify(
         { name: "get_order_status", arguments: { order_id: " ORD-10482 " } },
+        null,
+        2
+      ),
+      toolSchema: JSON.stringify(
+        { type: "object", required: ["order_id"], properties: { order_id: { type: "string", pattern: "^ORD-[0-9]+$" } }, additionalProperties: false },
         null,
         2
       ),
@@ -156,7 +161,7 @@
     return f + (lang || "") + "\n" + text + "\n" + f;
   }
 
-  function toMarkdown(inputs, d) {
+  function toMarkdown(inputs, d, verification) {
     const tool = formatToolCall(d.corrected_tool_call);
     const line = (label, v) => "### " + label + "\n" + (v && v.trim() ? fence(v.trim()) : "_not provided_") + "\n";
     const out = [];
@@ -168,12 +173,16 @@
     out.push("## Root cause\n" + d.root_cause + "\n");
     out.push("## Improved prompt\n" + fence(d.improved_prompt || "(none)") + "\n");
     out.push("## Corrected tool call\n" + (tool ? fence(tool, "json") : "_No tool call correction needed._") + "\n");
-    out.push("## Next steps\n" + d.next_steps.map((s, i) => (i + 1) + ". " + s).join("\n") + "\n");
+    if (verification && verification.status !== "skipped") {
+      out.push("**Schema check:** " + verification.status.toUpperCase() + (verification.errors.length ? " - " + verification.errors.join("; ") : "") + "\n");
+    }
+        out.push("## Next steps\n" + d.next_steps.map((s, i) => (i + 1) + ". " + s).join("\n") + "\n");
     out.push("---\n\n## Original run\n");
     out.push(line("User objective", inputs.objective));
     out.push(line("Agent system prompt", inputs.systemPrompt));
     out.push(line("Model response", inputs.modelResponse));
     out.push(line("Tool call", inputs.toolCall));
+    out.push(line("Tool schema", inputs.toolSchema));
     out.push(line("Tool output", inputs.toolOutput));
     out.push(line("Error message", inputs.errorMessage));
     out.push(line("Expected output", inputs.expectedOutput));
@@ -229,7 +238,7 @@
       if (!res.ok || !data || !data.diagnosis) {
         throw new Error((data && data.error) || "Request failed (" + res.status + ").");
       }
-      current = { inputs, diagnosis: data.diagnosis, model: data.model || "" };
+      current = { inputs, diagnosis: data.diagnosis, model: data.model || "", redaction: data.redaction || null, warnings: data.warnings || [], verification: data.verification || null };
       renderResult(current);
       if (window.matchMedia("(max-width: 980px)").matches) {
         $("resultPanel").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -257,6 +266,7 @@
     cb.className = "badge conf-" + d.confidence;
     cb.textContent = d.confidence.charAt(0).toUpperCase() + d.confidence.slice(1) + " confidence";
     $("modelTag").textContent = c.model ? "model: " + c.model : "";
+    renderNotes(c);
     $("rootCause").textContent = d.root_cause;
     $("problematicStep").textContent = d.problematic_step;
     $("improvedPrompt").textContent = d.improved_prompt || "(no prompt change suggested)";
@@ -283,6 +293,60 @@
 
     selectTab("diagnosis");
     showState("Content");
+  }
+
+  const REDACT_LABELS = {
+    private_key: "private key",
+    bearer_token: "bearer token",
+    api_key: "API key",
+    aws_key: "AWS key",
+    secret_value: "password/secret value",
+    email: "email",
+    phone: "phone number",
+  };
+
+  function renderNotes(c) {
+    const rn = $("redactionNote");
+    const wn = $("warningNote");
+    const r = c.redaction;
+    if (r && r.applied) {
+      const parts = Object.keys(r.counts).map((k) => r.counts[k] + " " + (REDACT_LABELS[k] || k) + (r.counts[k] > 1 ? "s" : ""));
+      rn.textContent = "Redaction applied: " + parts.join(", ") + " masked before analysis. The diagnosis may show [REDACTED_...] placeholders.";
+      rn.hidden = false;
+    } else if (r) {
+      rn.textContent = "Redaction check ran: nothing sensitive was detected (best effort).";
+      rn.hidden = false;
+    } else {
+      rn.hidden = true;
+    }
+    renderVerification(c.verification);
+    if (c.warnings && c.warnings.length) {
+      wn.textContent = "Model output was repaired: " + c.warnings.join(" ");
+      wn.hidden = false;
+    } else {
+      wn.hidden = true;
+    }
+  }
+
+  function renderVerification(v) {
+    const el = $("verifyNote");
+    el.className = "notice";
+    if (!v || v.status === "skipped") { el.hidden = true; return; }
+    const ignored = v.ignoredKeywords && v.ignoredKeywords.length ? " Not checked (unsupported keywords): " + v.ignoredKeywords.join(", ") + "." : "";
+    if (v.status === "pass") {
+      el.classList.add("notice-pass");
+      el.textContent = "Schema check: PASS. The corrected call (" + v.checked + ") matches your tool schema." + ignored;
+    } else if (v.status === "fail") {
+      el.classList.add("notice-fail");
+      el.textContent = "Schema check: FAIL. " + v.errors.join(" ") + ignored;
+    } else if (v.status === "schema_invalid") {
+      el.classList.add("notice-info");
+      el.textContent = "Schema check skipped: " + v.errors.join(" ");
+    } else {
+      el.classList.add("notice-info");
+      el.textContent = "Schema check skipped: there is no corrected tool call to check.";
+    }
+    el.hidden = false;
   }
 
   function selectTab(name) {
@@ -318,6 +382,7 @@
       if (found) {
         found.inputs = current.inputs;
         found.diagnosis = current.diagnosis;
+        found.verification = current.verification || null;
         if (!storeCases(list)) { toast("Could not save: browser storage is blocked"); return; }
         renderSaved();
         toast("Case updated");
@@ -336,6 +401,7 @@
       status: "Open",
       inputs: current.inputs,
       diagnosis: current.diagnosis,
+      verification: current.verification || null,
     };
     list.unshift(item);
     if (list.length > MAX_CASES) list.length = MAX_CASES;
@@ -403,7 +469,7 @@
     const c = loadCases().find((x) => x.id === id);
     if (!c) return;
     setInputs(c.inputs);
-    current = { inputs: c.inputs, diagnosis: c.diagnosis, model: "" };
+    current = { inputs: c.inputs, diagnosis: c.diagnosis, model: "", verification: c.verification || null };
     currentCaseId = c.id;
     renderResult(current);
     $("debugger").scrollIntoView({ behavior: "smooth" });
@@ -454,7 +520,7 @@
 
   function downloadMarkdown() {
     if (!current) return;
-    const md = toMarkdown(current.inputs, current.diagnosis);
+    const md = toMarkdown(current.inputs, current.diagnosis, current.verification);
     const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -485,7 +551,7 @@
 
     $("btnCopyPrompt").addEventListener("click", () => current && copyText(current.diagnosis.improved_prompt, "Improved prompt"));
     $("btnCopyTool").addEventListener("click", () => current && copyText(formatToolCall(current.diagnosis.corrected_tool_call), "Corrected tool call"));
-    $("btnCopyAll").addEventListener("click", () => current && copyText(toMarkdown(current.inputs, current.diagnosis), "Full diagnosis"));
+    $("btnCopyAll").addEventListener("click", () => current && copyText(toMarkdown(current.inputs, current.diagnosis, current.verification), "Full diagnosis"));
     $("btnDownload").addEventListener("click", downloadMarkdown);
     $("btnSave").addEventListener("click", saveCurrent);
 

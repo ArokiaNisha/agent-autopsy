@@ -8,9 +8,16 @@
  *   BHARATCODE_MODEL     (optional, default: qwen-3.8-27b)
  *   BHARATCODE_API_URL   (optional, default: https://bharatcode.ai/api/model/v1/chat/completions)
  *   ALLOWED_ORIGINS      (optional, comma separated, e.g. https://yourname.github.io)
+ *   RATE_LIMIT_PER_MIN   (optional, default 10 requests per IP per minute)
  *
- * VERIFY endpoint + model name in the BharatCode docs before submitting.
+ * Flow: validate input -> redact secrets/PII -> call model -> parse + validate JSON
+ *       (one retry if the answer is not usable JSON) -> check the corrected tool call
+ *       against the pasted tool schema (if any) -> return diagnosis.
  */
+
+const { redactFields } = require("../lib/redact");
+const { parseDiagnosis, ModelOutputError } = require("../lib/validate");
+const { verifyToolCall } = require("../lib/schema-check");
 
 const API_URL =
   process.env.BHARATCODE_API_URL ||
@@ -19,15 +26,18 @@ const DEFAULT_MODEL = "qwen-3.8-27b";
 
 const MAX_FIELD_CHARS = 8000;
 const MAX_TOTAL_CHARS = 30000;
-const RATE_LIMIT = 10; // requests
+const RATE_LIMIT = Number(process.env.RATE_LIMIT_PER_MIN) || 10; // requests
 const RATE_WINDOW_MS = 60 * 1000; // per minute per IP
 const hits = new Map(); // best-effort, in-memory (resets on cold start)
+const TOTAL_BUDGET_MS = 55000; // Vercel maxDuration is 60s
+const MIN_RETRY_BUDGET_MS = 15000; // do not start a retry with less time than this
 
 const FIELDS = [
   "objective",
   "systemPrompt",
   "modelResponse",
   "toolCall",
+  "toolSchema",
   "toolOutput",
   "errorMessage",
   "expectedOutput",
@@ -65,12 +75,12 @@ Return ONLY a single valid JSON object. No markdown, no code fences, no commenta
 function setCors(req, res) {
   const allowed = (process.env.ALLOWED_ORIGINS || "")
     .split(",")
-    .map((s) => s.trim().replace(/\/$/, ""))
+    .map((s) => s.trim().replace(/\/$/, "").toLowerCase())
     .filter(Boolean);
   const origin = (req.headers.origin || "").replace(/\/$/, "");
   if (allowed.length === 0) {
     res.setHeader("Access-Control-Allow-Origin", "*");
-  } else if (allowed.includes(origin)) {
+  } else if (allowed.includes(origin.toLowerCase())) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Vary", "Origin");
   }
@@ -96,6 +106,7 @@ function buildUserMessage(d) {
     section("AGENT SYSTEM PROMPT", d.systemPrompt),
     section("MODEL RESPONSE", d.modelResponse),
     section("TOOL CALL (JSON)", d.toolCall),
+    section("TOOL SCHEMA (JSON Schema for the tool arguments, if the developer provided one)", d.toolSchema),
     section("TOOL OUTPUT", d.toolOutput),
     section("ERROR MESSAGE", d.errorMessage),
     section("EXPECTED OUTPUT", d.expectedOutput),
@@ -104,71 +115,7 @@ function buildUserMessage(d) {
   ].join("\n");
 }
 
-function extractJson(text) {
-  if (typeof text !== "string") throw new Error("Empty model response");
-  let t = text.trim();
-  t = t.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
-  try {
-    return JSON.parse(t);
-  } catch (_) {
-    const start = t.indexOf("{");
-    const end = t.lastIndexOf("}");
-    if (start !== -1 && end > start) {
-      return JSON.parse(t.slice(start, end + 1));
-    }
-    throw new Error("Model did not return valid JSON");
-  }
-}
-
-function normalize(raw) {
-  const types = [
-    "prompt",
-    "tool_call",
-    "json_format",
-    "missing_context",
-    "model_output",
-    "workflow",
-  ];
-  const confs = ["high", "medium", "low"];
-  const str = (v, fallback) =>
-    typeof v === "string" && v.trim() ? v.trim() : fallback;
-
-  let failureType = String(raw.failure_type || "").toLowerCase().trim();
-  if (!types.includes(failureType)) failureType = "workflow";
-  let confidence = String(raw.confidence || "").toLowerCase().trim();
-  if (!confs.includes(confidence)) confidence = "medium";
-
-  let corrected = raw.corrected_tool_call;
-  if (typeof corrected === "string") {
-    const s = corrected.trim();
-    if (!s || s.toLowerCase() === "null") corrected = null;
-    else {
-      try {
-        corrected = JSON.parse(s);
-      } catch (_) {
-        corrected = s;
-      }
-    }
-  }
-  if (corrected === undefined) corrected = null;
-
-  let steps = Array.isArray(raw.next_steps) ? raw.next_steps : [];
-  steps = steps.map((s) => String(s).trim()).filter(Boolean).slice(0, 8);
-  if (steps.length === 0) steps = ["Re-run the agent with the improved prompt."];
-
-  return {
-    issue: str(raw.issue, "Agent failure"),
-    failure_type: failureType,
-    root_cause: str(raw.root_cause, "The model did not provide a root cause."),
-    problematic_step: str(raw.problematic_step, "Not identified"),
-    confidence,
-    improved_prompt: str(raw.improved_prompt, ""),
-    corrected_tool_call: corrected,
-    next_steps: steps,
-  };
-}
-
-module.exports = async function handler(req, res) {
+async function handler(req, res) {
   setCors(req, res);
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "POST") {
@@ -238,67 +185,95 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 55000);
+  // Mask secrets, emails and phone numbers BEFORE anything is sent to the model.
+  const redacted = redactFields(data);
+  const baseMessages = [
+    { role: "system", content: SYSTEM_PROMPT },
+    { role: "user", content: buildUserMessage(redacted.fields) },
+  ];
+
+  const startedAt = Date.now();
+  let messages = baseMessages;
+  let lastReason = "";
 
   try {
-    const upstream = await fetch(API_URL, {
-      method: "POST",
-      signal: controller.signal,
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: process.env.BHARATCODE_MODEL || DEFAULT_MODEL,
-        temperature: 0.2,
-        max_tokens: 8000,
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          { role: "user", content: buildUserMessage(data) },
-        ],
-      }),
-    });
+    // At most 2 attempts: the first call, plus ONE retry if the answer is not usable JSON.
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      const remaining = TOTAL_BUDGET_MS - (Date.now() - startedAt);
+      if (attempt === 2 && remaining < MIN_RETRY_BUDGET_MS) break;
 
-    if (!upstream.ok) {
-      let detail = "";
+      const upstream = await fetch(API_URL, {
+        method: "POST",
+        signal: AbortSignal.timeout(Math.max(remaining, 1000)),
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model: process.env.BHARATCODE_MODEL || DEFAULT_MODEL,
+          temperature: 0.2,
+          max_tokens: 8000,
+          messages,
+        }),
+      });
+
+      if (!upstream.ok) {
+        let detail = "";
+        try {
+          const e = await upstream.json();
+          detail = e?.error?.message || e?.message || "";
+        } catch (_) {}
+        const map = {
+          401: "BharatCode rejected the API key (401). Check BHARATCODE_API_KEY.",
+          402: `BharatCode API access needs a Lite/Pro plan or verified student access (402). ${detail}`.trim(),
+          403: "BharatCode denied access (403). Check your key permissions.",
+          404: "BharatCode endpoint or model not found (404). Verify the URL and model name.",
+          429: "BharatCode rate limit reached (429). Try again shortly.",
+          503: "The BharatCode model is busy (503). Wait a few seconds and try again.",
+        };
+        return res.status(502).json({
+          error: map[upstream.status] || `BharatCode API error (${upstream.status}). ${detail}`.trim(),
+        });
+      }
+
+      const json = await upstream.json();
+      const content = json?.choices?.[0]?.message?.content;
       try {
-        const e = await upstream.json();
-        detail = e?.error?.message || e?.message || "";
-      } catch (_) {}
-      const map = {
-        401: "BharatCode rejected the API key (401). Check BHARATCODE_API_KEY.",
-        403: "BharatCode denied access (403). Check your key permissions.",
-        404: "BharatCode endpoint or model not found (404). Verify the URL and model name.",
-        429: "BharatCode rate limit reached (429). Try again shortly.",
-      };
-      return res.status(502).json({
-        error:
-          map[upstream.status] ||
-          `BharatCode API error (${upstream.status}). ${detail}`.trim(),
-      });
+        const { diagnosis, warnings } = parseDiagnosis(content);
+        return res.status(200).json({
+          diagnosis,
+          warnings,
+          verification: verifyToolCall(data.toolSchema, diagnosis.corrected_tool_call),
+          redaction: redacted.summary,
+          attempts: attempt,
+          model: json.model || process.env.BHARATCODE_MODEL || DEFAULT_MODEL,
+        });
+      } catch (e) {
+        if (!(e instanceof ModelOutputError)) throw e;
+        lastReason = e.message;
+        // Ask once more, telling the model what was wrong.
+        messages = [...baseMessages];
+        if (typeof content === "string" && content.trim()) {
+          messages.push({ role: "assistant", content: content.slice(0, 3000) });
+        }
+        messages.push({
+          role: "user",
+          content:
+            `Your previous reply could not be used (${e.message}). ` +
+            "Reply again with ONLY the single JSON object described in your instructions: no markdown, no commentary.",
+        });
+      }
     }
-
-    const json = await upstream.json();
-    const content = json?.choices?.[0]?.message?.content;
-    let parsed;
-    try {
-      parsed = extractJson(content);
-    } catch (e) {
-      return res.status(502).json({
-        error: "The model returned an unreadable answer. Please try again.",
-      });
-    }
-    return res.status(200).json({
-      diagnosis: normalize(parsed),
-      model: json.model || process.env.BHARATCODE_MODEL || DEFAULT_MODEL,
+    return res.status(502).json({
+      error: `The model did not return a usable diagnosis after a retry (${lastReason || "no time left"}). Please try again.`,
     });
   } catch (err) {
-    if (err && err.name === "AbortError") {
+    if (err && (err.name === "AbortError" || err.name === "TimeoutError")) {
       return res.status(504).json({ error: "BharatCode API timed out. Try again." });
     }
     return res.status(500).json({ error: "Unexpected server error." });
-  } finally {
-    clearTimeout(timer);
   }
-};
+}
+
+module.exports = handler;
+module.exports._internals = { buildUserMessage, SYSTEM_PROMPT, hits };
