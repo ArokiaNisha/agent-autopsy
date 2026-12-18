@@ -10,7 +10,7 @@
 
 Paste a failed agent run (prompt, tool call, tool output, error). Agent Autopsy finds the earliest likely failure and returns a structured diagnosis, a rewritten prompt and a corrected tool call.
 The backend is Python (FastAPI + Pydantic) on a Vercel function. It masks secrets and personal data before calling the model, validates the model's JSON, and can check the fix against your tool schema.
-The LLM provider is configurable: OpenAI (Chat Completions shape) or Anthropic (Messages API), chosen with `LLM_PROVIDER`. No login, no database.
+The LLM provider is configurable: OpenAI (Chat Completions shape) or Anthropic (Messages API), chosen with `LLM_PROVIDER`. No login, no user database.
 
 ## What you get
 
@@ -114,7 +114,7 @@ This makes 36 real model calls (about 10 minutes) and uses your LLM provider quo
 - **The 12 eval cases were written by the project author.** They are a small smoke test, not a benchmark. The root-cause keyword check is rough.
 - **Redaction is regex-based and best effort.** It misses secrets with no recognizable pattern, and it can mask harmless text (any email address, or a 10-digit ID starting with 6 to 9 that looks like a mobile number). The model sees `[REDACTED_...]` placeholders, which can slightly change a diagnosis.
 - **Agent Autopsy only sees what you paste.** It cannot re-run your agent. The schema check only proves the corrected call matches the schema you pasted, not that the fix works.
-- **No authentication.** CORS limits browsers, not other clients. Anyone who finds the backend URL can spend your LLM provider quota. The per-IP rate limit is in memory and resets on cold starts.
+- **No authentication.** CORS limits browsers, not other clients. Anyone who finds the backend URL can spend your LLM provider quota. Per-IP limits are shared through Redis when configured, with an in-memory fallback that resets on cold starts.
 - **Your text goes to the LLM provider** (OpenAI or Anthropic, whichever you configure), after redaction. Check that provider's privacy terms before pasting anything sensitive.
 - **Needs a funded provider account.** With no credit or an invalid key the provider returns 401, 402 or 429 and the app shows a clear error.
 
@@ -202,8 +202,6 @@ agent-autopsy/
 
 ## Roadmap
 
-- Run the evals and publish the real results
-- Add the three screenshots
 - Import runs from common agent log formats
 - Shared case history for teams
 
