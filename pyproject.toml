@@ -1,5 +1,14 @@
 [project]
+name = "agent-autopsy"
+version = "0.1.0"
 requires-python = ">=3.12"
+dependencies = [
+  "fastapi",
+  "uvicorn",
+  "openai",
+  "httpx",
+  "pydantic",
+]
 
 [tool.vercel]
 entrypoint = "api.debug:app"
