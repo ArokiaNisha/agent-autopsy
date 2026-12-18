@@ -25,6 +25,8 @@ def _env(monkeypatch):
     monkeypatch.setenv("OPENAI_API_KEY", "test-key-not-real")
     monkeypatch.setenv("OPENAI_MODEL", "test-model")
     monkeypatch.delenv("ALLOWED_ORIGINS", raising=False)
+    for name in ("UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN", "KV_REST_API_URL", "KV_REST_API_TOKEN", "DAILY_REQUEST_CAP"):
+        monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("RATE_LIMIT_PER_MIN", "1000")
     HITS.clear()
 

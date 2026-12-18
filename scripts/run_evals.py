@@ -35,9 +35,10 @@ def call_api(client: httpx.Client, url: str, payload: dict) -> dict:
             data = r.json()
         except ValueError:
             data = None
-        if r.status_code == 429 and attempt < 3:
-            print("    rate limited, waiting 65s...")
-            time.sleep(65)
+        if r.status_code in (429, 500, 502, 503, 504) and attempt < 3:
+            wait = 65 if r.status_code == 429 else 8 * attempt
+            print(f"    HTTP {r.status_code}, retrying in {wait}s...")
+            time.sleep(wait)
             continue
         if r.status_code != 200 or not isinstance(data, dict) or "diagnosis" not in data:
             return {"ok": False, "error": (data or {}).get("error") if isinstance(data, dict) else f"HTTP {r.status_code}"}
