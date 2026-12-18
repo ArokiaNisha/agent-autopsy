@@ -49,13 +49,9 @@ Expected diagnosis: `failure_type: tool_call`, root cause is the leading and tra
 
 ## Screenshots
 
-Screenshots are not added yet. They need a real model run; the steps are in [docs/screenshots/README.md](docs/screenshots/README.md). After adding them, remove the comment markers around the table:
+![Agent Autopsy landing page](screenshots/landing.png)
 
-<!--
-| Diagnosis | Before / After |
-|---|---|
-| ![Diagnosis](docs/screenshots/diagnosis.png) | ![Before and after](docs/screenshots/before-after.png) |
--->
+![Autopsy report with root cause and corrected tool call](screenshots/report.png)
 
 ## How it works
 
