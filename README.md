@@ -87,7 +87,7 @@ Diagnosis + warnings + redaction summary + schema check -> browser
 | Correct in all 3 runs | **8/12** |
 | Same failure type in all 3 runs | **10/12** |
 
-Measured on 2026-12-18 with model `gemini-3.5-flash-lite`. Full table and misses: [evals/RESULTS.md](evals/RESULTS.md).
+Measured on 2026-12-18 with model `gemini-3.5-flash-lite` through an OpenAI-compatible endpoint (`OPENAI_BASE_URL`), not native OpenAI or Anthropic. Full table and misses: [evals/RESULTS.md](evals/RESULTS.md).
 <!-- EVAL_TABLE_END -->
 
 ```bash
